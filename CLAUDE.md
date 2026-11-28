@@ -110,7 +110,12 @@ You cannot test real touch feel, a real controller, sound, or iPad frame rate. S
 
 ## Getting access (first session)
 
-1. If the repository is not already in your working folder, clone it: `git clone https://github.com/ericjkunz/brick-town-smash.git`.
-2. Check you can publish: `git push --dry-run origin main`.
-3. If the push is refused, she does not have write access yet. Tell her, in plain words, that Eric needs to add her GitHub username as a collaborator on the repository and that she then needs to accept the email invitation. Do not work around it with a fork; a fork does not update the live game.
-4. If there is no GitHub sign-in at all, walk her through connecting GitHub in the Claude app she is using, one step at a time.
+She uses the Claude desktop app on a Mac. On the first session, set everything up for her; after that, skip straight to the loop above.
+
+1. Check git works: `git --version`. If macOS says the developer tools are missing, run `xcode-select --install` and tell her to click Install in the window that appears, then wait for it to finish.
+2. Check the GitHub command line tool: `gh auth status`. If `gh` is not installed, install it (with Homebrew if she has it, otherwise the official macOS installer from https://cli.github.com). Then run `gh auth login --web --git-protocol https` and guide her through it: a browser page opens, she signs in to GitHub and types the short code you show her. Finish with `gh auth setup-git`.
+3. If the game folder is not already here, clone it somewhere easy for her to find: `git clone https://github.com/ericjkunz/brick-town-smash.git ~/Documents/brick-town-smash`, and work in that folder from then on.
+4. Check you can publish: `git push --dry-run origin main`.
+5. If the push is refused, she does not have write access yet. Tell her, in plain words, that Eric needs to add her GitHub username as a collaborator on the repository and that she then needs to accept the invitation GitHub emails her. Do not work around it with a fork; a fork does not update the live game.
+
+She does not have a GitHub account until she makes one. If she has none, walk her through creating a free one at https://github.com first, and remind her to send the username to Eric.

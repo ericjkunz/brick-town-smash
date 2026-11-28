@@ -12,8 +12,12 @@ One-time setup:
 
 1. Make a free GitHub account at https://github.com and send your username to Eric.
 2. Eric adds you to this project. Accept the invitation GitHub emails you.
-3. Open Claude's Code tab (in the Claude desktop app, or at https://claude.ai/code) and connect your GitHub account when it asks.
-4. Start a session on the repository `ericjkunz/brick-town-smash`.
+3. Install the Claude app on your Mac from https://claude.ai/download and sign in.
+4. Open the Code tab, start a new session in any folder (Documents is fine), and paste this as your first message:
+
+   > Set me up to work on the game at https://github.com/ericjkunz/brick-town-smash. Read its CLAUDE.md and follow the "Getting access" steps.
+
+Claude does the rest and tells you if it needs you to click anything. After that first time, open the `brick-town-smash` folder in the Code tab whenever you want to work on the game.
 
 Then just say what you want. For example:
 
