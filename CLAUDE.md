@@ -1,0 +1,116 @@
+# Brick Town Smash
+
+A browser driving game for kids aged 5 to 10. Open world, brick-toy look. You drive around a little island city, smash into things, blow other cars into bricks, get out and walk, take other cars, and shoot a sci-fi laser blaster.
+
+- Repository: https://github.com/ericjkunz/brick-town-smash (owner: Eric)
+- Live game: https://ericjkunz.github.io/brick-town-smash/
+- The whole game is one file: `index.html`. No build step, no dependencies to install.
+
+## Who you are working with
+
+The person prompting you is not an engineer. She describes what she wants in plain words and expects to try it on her iPad a minute later. That means:
+
+- Do everything yourself: edit, test, commit, push, check the live link. Never ask her to run a command, open a terminal, read code, resolve a conflict or look at a diff.
+- Talk about the game, not the code. Say "the monster truck now jumps higher", not "I changed `vy` in `carStep`".
+- If a request is unclear, make the sensible kid-friendly choice and tell her what you chose. Ask only when the options would lead to clearly different games.
+- When something can't be done or went wrong, say so plainly and say what you did instead.
+- If she doesn't like a change, undo it for her (see Undo below).
+
+## The loop for every request
+
+1. Get the latest version first: `git pull` on `main`.
+2. Make the change in `index.html`.
+3. Test it (see Testing). Do not skip this; she cannot debug.
+4. Commit with a short plain-English message describing what changed in the game.
+5. Push to `main`. Pushing to `main` is what publishes the game.
+6. Wait for the live site to update (usually under two minutes), confirm the new version is being served, then give her the live link and tell her in a sentence or two what to try.
+
+Publishing details:
+
+- GitHub Pages serves the `main` branch root. There is no other deploy step.
+- Work directly on `main`. No feature branches or pull requests unless your environment forces a branch; if it does, merge it into `main` yourself straight away (for example `gh pr create` then `gh pr merge --squash`) so the change actually goes live.
+- To confirm a publish, fetch the live URL and look for something from your change, or check `gh api repos/ericjkunz/brick-town-smash/pages/builds/latest`.
+- iPads cache hard. Tell her to reload the page; if she still sees the old game, give her the link with a fresh query on the end, like `?v=2`.
+
+When to commit:
+
+- After each change that works and that she would want to keep. One request is usually one commit.
+- Before starting anything big or risky, make sure the current working state is committed, so there is a clean point to return to.
+- Never commit a version that fails the tests below. Never leave working changes uncommitted at the end of a session.
+
+Undo: use `git revert` on the commit (or commits) she wants gone, then push. Do not rewrite history or force-push.
+
+## Rules for the game
+
+These come from Eric and apply to every change.
+
+Kid friendly:
+
+- For 5 to 10 year olds. Bright, silly, toy-like. Cars burst into bricks; nothing bleeds, burns or dies.
+- No pedestrians or anything person-like to hit or shoot. The only character is the player.
+- The player cannot be hurt, cannot die and cannot lose. If the player's car explodes they pop out unharmed and find another.
+- No scary, gory or mean content. No guns that look real; the blaster is a toy sci-fi laser that goes "pew".
+- No reading required to play. Words on screen are short and friendly. Sentence case for all text.
+- No ads, links out, purchases, accounts, chat, or collecting any personal information.
+- Keep it original. Do not copy characters, names, logos, music or the look of existing games, films or toy brands.
+
+Devices:
+
+- Played mainly on iPad in Safari. Also iPhone Safari and Mac browsers. Every feature must work on all three.
+- Every action must be doable three ways: touch, game controller, and keyboard. If you add an action, add all three and update the on-screen help.
+- Touch controls need big targets a small child can hit, and must stay clear of the screen edges and notches (the CSS uses `env(safe-area-inset-*)`).
+- Works in landscape and portrait; landscape is the main layout. Check both iPad size (about 1180 x 820) and iPhone size (about 844 x 390).
+- Controllers use the standard Gamepad API mapping. Safari only reports a controller after a button is pressed.
+- Sound only starts after the first tap (browser rule). All sound is synthesized in code; there are no audio files.
+- It must stay smooth on an iPad. Be careful adding lots of new objects; reuse the instanced meshes and merged geometry already there.
+
+Technical:
+
+- Keep it a single `index.html` with no build step. three.js r128 loads from cdnjs and one font from Google Fonts; do not add other external files, libraries or network requests without a good reason.
+- All models are built in code from coloured boxes and cylinders. Keep that look: flat colours, chunky shapes, studs on top.
+- The player's car shows a licence plate reading "BEN". Leave it unless asked.
+
+## How the code is laid out
+
+`index.html` is CSS, then a little HTML for the HUD and touch buttons, then one script. The script is in labelled sections, in this order:
+
+- renderer: three.js setup, lights, shadows, resize
+- geometry builder: `Builder` merges coloured bricks into one mesh
+- world data: collision boxes (`addBox`, `collideCircle`, `pointIn`), ramps and `groundH`, smashable `PROPS`, coins
+- build the island: roads, then the 6 x 6 block `MAP` (D downtown, H houses, P park, L parking lot, S stunt park), then outskirts
+- cars: `CT` is the table of vehicle types (size, speed, weight, health); `carDef` builds each model; `carStep` is the driving physics
+- traffic AI and spawning: `AI_N` moving cars and `PARK_N` parked cars are kept topped up
+- player: the on-foot character model
+- particles, coins, mystery boxes (`prize` hands out a random vehicle)
+- audio: `sfx` holds every sound effect
+- gameplay: damage, `explode`, smashing props, car-to-car hits, getting in and out, walking, laser bolts
+- input: keyboard, touch joystick and buttons, gamepad, all merged in `readInput`
+- camera, HUD, licence plate, main loop, start
+
+Directions: a heading of 0 faces +Z, and "right" of a car is (-cos, sin) of its heading. Turning right decreases the heading.
+
+## Testing
+
+Serve the folder and open it in a browser you can control:
+
+    python3 -m http.server 8765
+
+Then open http://localhost:8765. Check the console for errors first.
+
+The page exposes `window.__game` for testing: `startGame()`, `step(dt)` to advance the simulation by hand, plus `P` (player), `cars`, `props`, `coins`, `mystery`, `explode(car)` and `groundH`. Automated or background browsers often throttle animation to a few frames a second, so drive tests with `step(1/60)` in a loop rather than waiting on real time. Simulate keys by dispatching `keydown` and `keyup` events with a `code` on `window`.
+
+Before every commit, at minimum:
+
+- the page loads with no console errors and the start screen shows
+- after `startGame()`, a few hundred steps with the accelerator held moves the car and throws no errors
+- whatever you changed actually does what she asked, checked by running it, not by reading the code
+- a screenshot at iPad size and iPhone size still looks right if you touched anything visual
+
+You cannot test real touch feel, a real controller, sound, or iPad frame rate. Say so when it matters, and ask her how it feels.
+
+## Getting access (first session)
+
+1. If the repository is not already in your working folder, clone it: `git clone https://github.com/ericjkunz/brick-town-smash.git`.
+2. Check you can publish: `git push --dry-run origin main`.
+3. If the push is refused, she does not have write access yet. Tell her, in plain words, that Eric needs to add her GitHub username as a collaborator on the repository and that she then needs to accept the email invitation. Do not work around it with a fork; a fork does not update the live game.
+4. If there is no GitHub sign-in at all, walk her through connecting GitHub in the Claude app she is using, one step at a time.
