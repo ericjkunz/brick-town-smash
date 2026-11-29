@@ -88,6 +88,16 @@ Technical:
 - input: keyboard, touch joystick and buttons, gamepad, all merged in `readInput`
 - camera, HUD, licence plate, main loop, start
 
+Added later (Dec 2026):
+
+- saved progress: `save` (coins, owned special cars and colours, chosen car, settings) lives in localStorage under `bts-save-v1`; it is on-device only, no personal data
+- biomes: snowy north (z > 250, ice pond `ICE` is slippery) and tropical south (z < -250, `LAGOON` splashes); the map edge is `BX` by `BZ`
+- `barns`: hidden barns with a spinning star hold a special car (`SPECIALS`); new ones fill every 40s
+- `mons`: friendly toy dinos, crabs and blobs; zapping makes them go "poof" and come back later (they never die)
+- car tricks: `startTrick`/`endTrick` spin the car's inner group (`c.sp`) during jumps
+- sirens: cars with `siren:1` in `CT`; H key, controller view button, touch button
+- garage menu (🔧, G key, controller menu button) and grown-up settings (⚙️, O key) with a play timer and low sound mode (`save.low`)
+
 Directions: a heading of 0 faces +Z, and "right" of a car is (-cos, sin) of its heading. Turning right decreases the heading.
 
 ## Testing
