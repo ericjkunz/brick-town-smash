@@ -5,6 +5,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Brick Smash">
+<meta name="theme-color" content="#8fd3ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap">
 <style>
 /* Layout: full-screen 3D canvas; toy-button HUD pinned to the corners, clear of the safe areas. */
@@ -183,6 +188,7 @@ h1 span{color:var(--brick-red)}
       <div class="mtext small" id="sLeft"></div>
       <div class="srow"><span>Low sound mode</span><button id="sLow" class="tog" type="button">Off</button></div>
       <div class="mtext small">Turns off sirens, the laser, horns, engine hum and roars, and softens crashes. Good for restaurants and planes.</div>
+      <div class="mtext small" id="sHome">Tip: open this page in Safari, tap Share, then Add to Home Screen. It then opens like an app and works without the internet.</div>
       <button id="sDone" class="sbtn wide" type="button" style="align-self:center;background:var(--brick-green)">Done</button>
     </div>
   </div>
@@ -208,7 +214,7 @@ h1 span{color:var(--brick-red)}
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script>
 (()=>{
 'use strict';
@@ -1255,6 +1261,7 @@ function showSet(){elSG.hidden=gateOk;elSB.hidden=!gateOk;
   const left=Math.max(0,save.timerMin*60-save.timerUsed);
   $('sLeft').textContent=!save.timerOn?'':(timerChanged||timesUp)?'The timer starts again when you tap Done':'Time left: '+Math.ceil(left/60)+' min';
   menuFocus()}
+$('sHome').hidden=!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches);
 function closeSettings(){if(!setOpen)return;setOpen=false;elS.hidden=true;
   if(gateOk&&(timerChanged||timesUp)){save.timerUsed=0;warned=false;timesUp=false}
   if(!save.timerOn)timesUp=false;
@@ -1371,5 +1378,6 @@ window.addEventListener('pointerdown',()=>{if(started&&AC&&AC.state!=='running')
 window.__game={P,cars,props,coins,inp,get started(){return started},startGame,explode,groundH,step:update,mystery,mons,barns,save,CT,giveCar,openGarage,openSettings,closeSettings,openBarn,zap,ramps,
   get coinCount(){return coinCount},set coinCount(v){coinCount=v},get timesUp(){return timesUp},get garageOpen(){return garageOpen},get setOpen(){return setOpen}};
 requestAnimationFrame(frame);
+if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();
 </script>
