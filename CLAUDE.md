@@ -3,7 +3,7 @@
 A browser driving game for kids aged 5 to 10. Open world, brick-toy look. You drive around a little island city, smash into things, blow other cars into bricks, get out and walk, take other cars, and shoot a sci-fi laser blaster.
 
 - Repository: https://github.com/ericjkunz/brick-town-smash (owner: Eric)
-- Live game: https://ericjkunz.github.io/brick-town-smash/
+- Live game: https://bricktownsmash.com/
 - The whole game is one file: `index.html`. No build step, no dependencies to install.
 
 ## Who you are working with
@@ -28,6 +28,7 @@ The person prompting you is not an engineer. She describes what she wants in pla
 Publishing details:
 
 - GitHub Pages serves the `main` branch root. There is no other deploy step.
+- The site is served at the custom domain bricktownsmash.com (registered by Eric at Squarespace, DNS pointing at GitHub Pages). The `CNAME` file in the repo sets this; do not delete or change it. The old address https://ericjkunz.github.io/brick-town-smash/ redirects to it.
 - Work directly on `main`. No feature branches or pull requests unless your environment forces a branch; if it does, merge it into `main` yourself straight away (for example `gh pr create` then `gh pr merge --squash`) so the change actually goes live.
 - To confirm a publish, fetch the live URL and look for something from your change, or check `gh api repos/ericjkunz/brick-town-smash/pages/builds/latest`.
 - iPads cache hard. Tell her to reload the page; if she still sees the old game, give her the link with a fresh query on the end, like `?v=2`.

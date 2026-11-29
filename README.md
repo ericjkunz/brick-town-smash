@@ -1,6 +1,6 @@
 # Brick Town Smash
 
-A brick-style driving game for kids. Play it here: https://ericjkunz.github.io/brick-town-smash/
+A brick-style driving game for kids. Play it here: https://bricktownsmash.com/
 
 Best on an iPad held sideways. It also works on an iPhone and in a Mac browser, with touch, a game controller or the keyboard.
 
