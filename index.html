@@ -95,6 +95,20 @@ body{background:var(--sky);color:var(--ink);font-family:var(--font-display);font
 .gfocus{outline:5px solid var(--brick-blue);outline-offset:3px;border-radius:16px}
 #gdrive{align-self:center;font:700 26px/1 var(--font-display);background:var(--brick-green);color:var(--ink);border:4px solid var(--ink);border-radius:18px;padding:12px 40px;box-shadow:0 6px 0 var(--ink);cursor:pointer}
 #gdrive:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+#gbot{display:flex;justify-content:center;align-items:center;gap:18px}
+#gplate{position:relative;padding:0;border:0;background:none;cursor:pointer;line-height:0}
+#gplate canvas{width:128px;height:56px;border-radius:10px;box-shadow:0 4px 0 var(--ink)}
+#gplate span{position:absolute;right:-14px;top:-12px;font-size:24px;line-height:1}
+#pcard{background:var(--paper);border:4px solid var(--ink);border-radius:22px;box-shadow:0 7px 0 var(--ink);padding:12px 16px;width:min(860px,100%);max-height:100%;
+  display:flex;flex-direction:column;gap:10px;overflow:hidden;box-sizing:border-box}
+#ptop{display:flex;justify-content:center;align-items:center;gap:14px;flex:0 0 auto}
+#ptop canvas{width:160px;height:70px;border-radius:12px;box-shadow:0 4px 0 var(--ink);flex:0 1 auto;min-width:0}
+#pdel,#pdone{flex:0 0 auto}#pdone{background:var(--brick-green)}
+#pkeys{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;overflow-y:auto;padding:6px 6px 10px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.pkey{width:50px;height:50px;border:3px solid var(--ink);border-radius:13px;background:#dff3ff;box-shadow:0 4px 0 var(--ink);color:var(--ink);font:700 25px/1 var(--font-display);padding:0;cursor:pointer}
+.pkey.emo{background:#fff1cf}
+.pkey:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+@media (max-height:430px){#gplate canvas{width:100px;height:44px}#pcard{padding:8px 12px;gap:4px}#ptop canvas{width:128px;height:56px}.pkey{width:46px;height:46px}#pkeys{gap:6px}}
 .cant{animation:nope .35s}
 @keyframes nope{0%,100%{translate:0}25%{translate:-6px}75%{translate:6px}}
 @media (max-height:430px){.gcar{width:98px}.gcar img{width:86px;height:58px}.gcol{width:54px}.gcol b{width:42px;height:42px}#gcard{gap:2px;padding:6px 12px}
@@ -171,7 +185,11 @@ h1 span{color:var(--brick-red)}
     <div id="gtop"><div class="pill"><span class="dot"></span><span id="gcoins">0</span></div><div id="gtitle">Garage</div><div class="step"><button id="gset" class="sbtn" type="button" aria-label="Settings">⚙️</button><button id="gclose" type="button" aria-label="Close">✕</button></div></div>
     <div id="gcars" class="grow"></div>
     <div id="gcols" class="grow"></div>
-    <button id="gdrive" type="button">Drive!</button>
+    <div id="gbot"><button id="gplate" type="button" aria-label="Change license plate"><canvas width="512" height="224"></canvas><span>✏️</span></button><button id="gdrive" type="button">Drive!</button></div>
+  </div>
+  <div id="pcard" hidden>
+    <div id="ptop"><canvas id="pview" width="512" height="224"></canvas><button id="pdel" class="sbtn" type="button" aria-label="Delete">⌫</button><button id="pdone" class="sbtn" type="button">Done</button></div>
+    <div id="pkeys"></div>
   </div>
 </div>
 
@@ -270,7 +288,7 @@ const lighten=(c,k)=>new T.Color(c).lerp(new T.Color(0xffffff),k).getHex();
 
 /* ---------- saved progress (coins, unlocks, settings; stays on this device) ---------- */
 const SAVE_K='bts-save-v1';
-const save={coins:0,own:[],cols:[],car:'sedan',col:0xe23b3b,finds:0,low:false,timerOn:false,timerMin:30,timerUsed:0};
+const save={coins:0,own:[],cols:[],car:'sedan',col:0xe23b3b,plate:['B','E','N'],finds:0,low:false,timerOn:false,timerMin:30,timerUsed:0};
 try{const sv=JSON.parse(localStorage.getItem(SAVE_K)||'null');if(sv&&typeof sv==='object')Object.assign(save,sv)}catch(_){}
 let saveDirty=false,saveT=0;
 function persist(){try{localStorage.setItem(SAVE_K,JSON.stringify(save))}catch(_){}}
@@ -1087,6 +1105,9 @@ const inp={run:false,mx:0,my:0,gas:0,brake:0,fire:false,act:false,jump:false,hb:
 const keys={};let keyAct=false,keyJump=false,keyGarage=false,keySiren=false;
 const MENUKEY={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',Enter:'ok',Space:'ok',Escape:'back'};
 window.addEventListener('keydown',e=>{
+  if(garageOpen&&plateOpen){if(e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();
+    if(e.key==='Backspace'||e.key==='Delete')plateDel();else if(/^[a-z]$/i.test(e.key)){if(!e.repeat)plateType(e.key.toUpperCase())}
+    else if(MENUKEY[e.code]&&(!e.repeat||e.code.startsWith('Arrow')))menuInput(MENUKEY[e.code]);return}
   if(garageOpen||setOpen||timesUp){let a=MENUKEY[e.code];if(e.code==='KeyG'&&garageOpen)a='back';if(e.code==='KeyO'&&setOpen)a='back';if(a){menuInput(a);e.preventDefault()}return}
   if(e.repeat)return;keys[e.code]=true;if(e.code==='KeyE'||e.code==='Enter')keyAct=true;if(e.code==='KeyQ')keyJump=true;
   if(e.code==='KeyG')keyGarage=true;if(e.code==='KeyH')keySiren=true;if(e.code==='KeyO'){openSettings();return}
@@ -1212,7 +1233,7 @@ function buildGarage(){
   ALLCOLS.forEach(([c,p],i)=>{const b=document.createElement('button');b.type='button';b.className='gcol'+(p?' fancy':'');b.setAttribute('aria-label','Colour '+(i+1));
     const sw=document.createElement('b');sw.style.backgroundColor=hex(c);b.appendChild(sw);const pr=document.createElement('span');pr.className='price';b.appendChild(pr);
     b.addEventListener('click',()=>{gf={row:2,i};pickCol(c)});elGK.appendChild(b)});
-  elGD.addEventListener('click',()=>closeGarage(true));elGX.addEventListener('click',()=>closeGarage(false));elGS.addEventListener('click',()=>openSettings('garage'));}
+  $('gplate').addEventListener('click',openPlate);elGD.addEventListener('click',()=>closeGarage(true));elGX.addEventListener('click',()=>closeGarage(false));elGS.addEventListener('click',()=>openSettings('garage'));}
 function refreshGarage(){elGCo.textContent=coinCount;
   [...elGC.children].forEach((b,i)=>{const t=ALLCARS[i],own=owns(t),pr=CT[t].price||0;b.classList.toggle('sel',gs.car===t);b.classList.toggle('locked',!own);b.classList.toggle('poor',!own&&coinCount<pr);
     b.lastChild.innerHTML=own?'':'<i></i>'+pr;const key=t+'|'+gs.col;if(b.firstChild.dataset.k!==key){b.firstChild.src=thumb(t,gs.col);b.firstChild.dataset.k=key}});
@@ -1226,14 +1247,14 @@ function pickCol(c){const el=elGK.children[ALLCOLS.findIndex(a=>a[0]===c)];
   if(ownCol(c)){gs.col=c;sfx.click()}
   else if(coinCount>=colPrice(c)){coinCount-=colPrice(c);save.cols.push(c);gs.col=c;sfx.prize();saveDirty=true;hudDirty=true}
   else{nope(el);return}refreshGarage()}
-const rowEls=r=>r===0?[elGS,elGX]:r===1?[...elGC.children]:r===2?[...elGK.children]:[elGD];
-function gMove(dr,di){if(dr){gf.row=clamp(gf.row+dr,0,3);gf.i=gf.row===1?ALLCARS.indexOf(gs.car):gf.row===2?Math.max(0,ALLCOLS.findIndex(a=>a[0]===gs.col)):gf.row===0?1:0}
+const rowEls=r=>r===0?[elGS,elGX]:r===1?[...elGC.children]:r===2?[...elGK.children]:[$('gplate'),elGD];
+function gMove(dr,di){if(dr){gf.row=clamp(gf.row+dr,0,3);gf.i=gf.row===1?ALLCARS.indexOf(gs.car):gf.row===2?Math.max(0,ALLCOLS.findIndex(a=>a[0]===gs.col)):1}
   else gf.i=clamp(gf.i+di,0,rowEls(gf.row).length-1);menuFocus()}
 function gPress(){const el=rowEls(gf.row)[gf.i];if(el)el.click()}
 let gpPrev={a:true,b:true,dir:''},gRep=0;
 function openGarage(){if(garageOpen||setOpen||timesUp||!started)return;garageOpen=true;if(!elGC.children.length)buildGarage();
   gs={car:owns(save.car)?save.car:'sedan',col:ownCol(save.col)?save.col:0xe23b3b};gf={row:1,i:ALLCARS.indexOf(gs.car)};gpPrev={a:true,b:true,dir:''};
-  elG.hidden=false;silence();sfx.click();refreshGarage()}
+  plateOpen=false;$('gcard').hidden=false;$('pcard').hidden=true;elG.hidden=false;silence();sfx.click();drawPlate();refreshGarage()}
 function resumeAfterMenu(){last=performance.now();padA=padY=padSt=padSv=true;for(const k in keys)keys[k]=false;tb.gas=tb.brake=tb.fire=false;
   document.querySelectorAll('.btn.on').forEach(e=>e.classList.remove('on'))}
 function closeGarage(drive){if(!garageOpen)return;garageOpen=false;elG.hidden=true;
@@ -1244,6 +1265,24 @@ function giveCar(type,col){let c;
   else{c=makeCar(type,col,P.x,P.z,P.face);c.y=groundH(P.x,P.z);enterCar(c)}
   flash(c.x,c.y+1.5,c.z,6);for(let i=0;i<30;i++)brick(c.x+rr(-1,1),c.y+rr(1,3),c.z+rr(-1,1),rr(-9,9),rr(6,14),rr(-9,9),.3,.3,.3,_c.setHSL(Math.random(),.9,.6).getHex(),rr(1.2,2.4));
   sfx.prize();toast(NAMES[type]+'!');hudDirty=true}
+
+/* plate editor, inside the garage: up to 6 letters and emojis, saved straight away */
+const PMAX=6,PLET=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],PEMO='⭐ ❤️ 🌈 🦖 🦕 🐶 🐱 🦄 🐸 🦁 🐵 🐼 🐧 🦀 🐙 🦋 🌸 🌴 ⛄ 🍕 🍦 🍩 🚀 🚗 🚒 ⚽ 🎈 🎉 👑 💎 😀 😎 🤖 🐝'.split(' ');
+const elPK=$('pkeys');let plateOpen=false,pNav=1;
+function plateType(ch){if(save.plate.length>=PMAX){nope($('pview'));return}save.plate.push(ch);plateChanged()}
+function plateDel(){if(!save.plate.length){nope($('pview'));return}save.plate.pop();plateChanged()}
+function plateChanged(){sfx.click();saveDirty=true;drawPlate()}
+function openPlate(){plateOpen=true;pNav=1;$('gcard').hidden=true;$('pcard').hidden=false;sfx.click();
+  if(!elPK.children.length)for(const ch of PLET.concat(PEMO)){const b=document.createElement('button');b.type='button';b.className='pkey'+(PLET.includes(ch)?'':' emo');b.textContent=ch;b.addEventListener('click',()=>plateType(ch));elPK.appendChild(b)}
+  elPK.scrollTop=0;drawPlate();menuFocus()}
+function closePlate(){if(!plateOpen)return;plateOpen=false;if(!save.plate.length)save.plate=['B','E','N'];saveDirty=true;drawPlate();persist();
+  $('pcard').hidden=true;$('gcard').hidden=false;gf={row:3,i:1};refreshGarage()}
+$('pdel').addEventListener('click',plateDel);$('pdone').addEventListener('click',closePlate);
+const plateEls=()=>[$('pdel'),$('pdone'),...elPK.children];
+function plateMove(a){const els=plateEls(),r=els[pNav].getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=1e9,bi=pNav;
+  if(a==='l'||a==='r')bi=clamp(pNav+(a==='l'?-1:1),0,els.length-1);
+  else els.forEach((e,i)=>{const q=e.getBoundingClientRect(),dx=Math.abs(q.left+q.width/2-cx),dy=(q.top+q.height/2-cy)*(a==='d'?1:-1);if(dy>12&&dy*4+dx<best){best=dy*4+dx;bi=i}});
+  pNav=bi;menuFocus()}
 
 /* ---------- settings for grown-ups: play timer and low sound mode ---------- */
 const elS=$('settings'),elSG=$('sgate'),elSB=$('sbody'),elSQ=$('sq'),elSA=$('sans'),elTU=$('timesup');
@@ -1279,6 +1318,7 @@ $('bGarage').addEventListener('pointerdown',e=>{e.preventDefault();openGarage()}
 $('bSet').addEventListener('pointerdown',e=>{e.preventDefault();openSettings()});
 function menuEls(){const root=setOpen?elS:timesUp?elTU:null;if(!root)return[];return[...root.querySelectorAll('button')].filter(b=>b.offsetParent!==null)}
 function menuFocus(){document.querySelectorAll('.gfocus').forEach(e=>e.classList.remove('gfocus'));if(!gNav)return;
+  if(plateOpen&&garageOpen&&!setOpen){const el=plateEls()[pNav];el.classList.add('gfocus');el.scrollIntoView({block:'nearest'});return}
   if(garageOpen&&!setOpen){const el=rowEls(gf.row)[gf.i];if(el){el.classList.add('gfocus');el.scrollIntoView({block:'nearest',inline:'nearest'})}return}
   const els=menuEls();if(els.length){sNav=clamp(sNav,0,els.length-1);els[sNav].classList.add('gfocus')}}
 function menuInput(a){gNav=true;
@@ -1287,6 +1327,7 @@ function menuInput(a){gNav=true;
     else if(a==='ok'){const el=els[clamp(sNav,0,els.length-1)];if(el)el.click();return}
     else if(a==='back'){if(setOpen)closeSettings();return}
     menuFocus();return}
+  if(garageOpen&&plateOpen){if(a==='ok')plateEls()[pNav].click();else if(a==='back')closePlate();else plateMove(a);return}
   if(garageOpen){if(a==='l')gMove(0,-1);else if(a==='r')gMove(0,1);else if(a==='u')gMove(-1,0);else if(a==='d')gMove(1,0);else if(a==='ok')gPress();else if(a==='back')closeGarage(false)}}
 function padMenu(dt){const pads=navigator.getGamepads?navigator.getGamepads():[];let gp=null;for(let i=0;i<pads.length;i++)if(pads[i]&&pads[i].connected){gp=pads[i];break}if(!gp)return;
   const B=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed),ax=gp.axes[0]||0,ay=gp.axes[1]||0;
@@ -1295,13 +1336,18 @@ function padMenu(dt){const pads=navigator.getGamepads?navigator.getGamepads():[]
   const a=B(0),b=B(1)||B(9);if(a&&!gpPrev.a)menuInput('ok');if(b&&!gpPrev.b)menuInput('back');gpPrev.a=a;gpPrev.b=b}
 
 /* ---------- player licence plate ---------- */
-const PLATE='BEN';let plateCar=null;const plates=[];
+let plateCar=null;const plates=[],plateCv=document.createElement('canvas');plateCv.width=512;plateCv.height=224;
+if(!Array.isArray(save.plate)||!save.plate.length||save.plate.length>PMAX||!save.plate.every(ch=>PLET.includes(ch)||PEMO.includes(ch)))save.plate=['B','E','N'];
+const plateTex=new T.CanvasTexture(plateCv);
+function drawPlate(){const x=plateCv.getContext('2d'),t=save.plate.join(''),font=z=>'bold '+z+'px "Arial Rounded MT Bold","Helvetica Neue",Arial,sans-serif';
+  x.fillStyle='#1d2433';x.fillRect(0,0,512,224);x.fillStyle='#fffdf5';x.fillRect(16,16,480,192);
+  x.fillStyle='#2a5bd7';x.textAlign='center';x.textBaseline='middle';x.font=font(168);
+  x.font=font(Math.min(168,168*452/Math.max(1,x.measureText(t).width)));x.fillText(t,256,120);plateTex.needsUpdate=true;
+  for(const cv of document.querySelectorAll('#garage canvas'))cv.getContext('2d').drawImage(plateCv,0,0)}
 {
-  const cv=document.createElement('canvas');cv.width=256;cv.height=112;const x=cv.getContext('2d');
-  x.fillStyle='#1d2433';x.fillRect(0,0,256,112);x.fillStyle='#fffdf5';x.fillRect(8,8,240,96);
-  x.fillStyle='#2a5bd7';x.font='bold 84px "Arial Rounded MT Bold","Helvetica Neue",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(PLATE,128,60);
-  const mat=new T.MeshBasicMaterial({map:new T.CanvasTexture(cv)}),g=new T.PlaneGeometry(1,.44);
+  const mat=new T.MeshBasicMaterial({map:plateTex}),g=new T.PlaneGeometry(1,.44);
   for(let i=0;i<2;i++)plates.push(new T.Mesh(g,mat));plates[1].rotation.y=PI;
+  drawPlate();
 }
 function setPlate(c){plateCar=c;for(const m of plates)if(m.parent)m.parent.remove(m);if(!c)return;
   const y=c.def.ride+.2,z=c.t.L/2+.17;plates[0].position.set(0,y,z);plates[1].position.set(0,y,-z);c.body.add(plates[0]);c.body.add(plates[1])}

@@ -69,7 +69,7 @@ Technical:
 
 - Keep it a single `index.html` with no build step. three.js r128 loads from cdnjs and one font from Google Fonts; do not add other external files, libraries or network requests without a good reason.
 - All models are built in code from coloured boxes and cylinders. Keep that look: flat colours, chunky shapes, studs on top.
-- The player's car shows a licence plate reading "BEN". Leave it unless asked.
+- The player's car shows a licence plate. It starts as "BEN" and players can change it in the garage (`save.plate`, up to 6 letters and emojis from `PLET` and `PEMO`). Leave the "BEN" default unless asked.
 
 ## How the code is laid out
 
