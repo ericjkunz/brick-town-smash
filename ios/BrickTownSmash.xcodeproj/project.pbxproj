@@ -1,0 +1,41 @@
+// !$*UTF8*$!
+{
+archiveVersion = 1;
+classes = {};
+objectVersion = 56;
+objects = {
+B1C000000000000000000019 = {isa = PBXBuildFile; fileRef = B1C000000000000000000011; };
+B1C000000000000000000011 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BrickTownSmashApp.swift"; sourceTree = "<group>"; };
+B1C00000000000000000001A = {isa = PBXBuildFile; fileRef = B1C000000000000000000012; };
+B1C000000000000000000012 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameView.swift"; sourceTree = "<group>"; };
+B1C00000000000000000001B = {isa = PBXBuildFile; fileRef = B1C000000000000000000013; };
+B1C000000000000000000013 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameFiles.swift"; sourceTree = "<group>"; };
+B1C00000000000000000001C = {isa = PBXBuildFile; fileRef = B1C000000000000000000014; };
+B1C000000000000000000014 = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
+B1C00000000000000000001D = {isa = PBXBuildFile; fileRef = B1C000000000000000000015; };
+B1C000000000000000000015 = {isa = PBXFileReference; lastKnownFileType = text.html; name = index.html; path = "../index.html"; sourceTree = SOURCE_ROOT; };
+B1C00000000000000000001E = {isa = PBXBuildFile; fileRef = B1C000000000000000000016; };
+B1C000000000000000000016 = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "three.min.js"; sourceTree = "<group>"; };
+B1C00000000000000000001F = {isa = PBXBuildFile; fileRef = B1C000000000000000000017; };
+B1C000000000000000000017 = {isa = PBXFileReference; lastKnownFileType = text.css; path = "fredoka.css"; sourceTree = "<group>"; };
+B1C000000000000000000020 = {isa = PBXBuildFile; fileRef = B1C000000000000000000018; };
+B1C000000000000000000018 = {isa = PBXFileReference; lastKnownFileType = file; path = "fredoka.woff2"; sourceTree = "<group>"; };
+B1C000000000000000000007 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BrickTownSmash.app; sourceTree = BUILT_PRODUCTS_DIR; };
+B1C000000000000000000003 = {isa = PBXGroup; children = (B1C000000000000000000004, B1C000000000000000000006); sourceTree = "<group>"; };
+B1C000000000000000000004 = {isa = PBXGroup; children = (B1C000000000000000000011, B1C000000000000000000012, B1C000000000000000000013, B1C000000000000000000014, B1C000000000000000000015, B1C000000000000000000005); path = BrickTownSmash; sourceTree = "<group>"; };
+B1C000000000000000000005 = {isa = PBXGroup; children = (B1C000000000000000000016, B1C000000000000000000017, B1C000000000000000000018); path = Web; sourceTree = "<group>"; };
+B1C000000000000000000006 = {isa = PBXGroup; children = (B1C000000000000000000007); name = Products; sourceTree = "<group>"; };
+B1C000000000000000000008 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B1C000000000000000000019, B1C00000000000000000001A, B1C00000000000000000001B); runOnlyForDeploymentPostprocessing = 0; };
+B1C000000000000000000009 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (B1C00000000000000000001C, B1C00000000000000000001D, B1C00000000000000000001E, B1C00000000000000000001F, B1C000000000000000000020); runOnlyForDeploymentPostprocessing = 0; };
+B1C00000000000000000000A = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+B1C000000000000000000002 = {isa = PBXNativeTarget; buildConfigurationList = B1C00000000000000000000E; buildPhases = (B1C000000000000000000008, B1C00000000000000000000A, B1C000000000000000000009); buildRules = (); dependencies = (); name = BrickTownSmash; productName = BrickTownSmash; productReference = B1C000000000000000000007; productType = "com.apple.product-type.application"; };
+B1C000000000000000000001 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2600; }; buildConfigurationList = B1C00000000000000000000B; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = B1C000000000000000000003; productRefGroup = B1C000000000000000000006; projectDirPath = ""; projectRoot = ""; targets = (B1C000000000000000000002); };
+B1C00000000000000000000C = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 16.4; SWIFT_VERSION = 5.0; ONLY_ACTIVE_ARCH = YES; DEBUG_INFORMATION_FORMAT = dwarf; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; }; name = Debug; };
+B1C00000000000000000000D = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 16.4; SWIFT_VERSION = 5.0; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; SWIFT_COMPILATION_MODE = wholemodule; VALIDATE_PRODUCT = YES; }; name = Release; };
+B1C00000000000000000000F = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "Brick Smash"; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games"; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UIStatusBarHidden = YES; INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait"; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown"; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks"); PRODUCT_BUNDLE_IDENTIFIER = com.bricktownsmash.app; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SUPPORTS_MACCATALYST = NO; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
+B1C000000000000000000010 = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "Brick Smash"; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games"; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UIStatusBarHidden = YES; INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait"; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown"; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks"); PRODUCT_BUNDLE_IDENTIFIER = com.bricktownsmash.app; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SUPPORTS_MACCATALYST = NO; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Release; };
+B1C00000000000000000000B = {isa = XCConfigurationList; buildConfigurations = (B1C00000000000000000000C, B1C00000000000000000000D); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+B1C00000000000000000000E = {isa = XCConfigurationList; buildConfigurations = (B1C00000000000000000000F, B1C000000000000000000010); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+};
+rootObject = B1C000000000000000000001;
+}
