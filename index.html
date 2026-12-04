@@ -1385,7 +1385,16 @@ function clearBubs(){for(const b of lb){b.on=false;b.sp.visible=false}}
 function placeBubs(){const used=[];
   for(const b of lb){if(!b.on)continue;const s=lspot(16,60,used)||lspot(10,110,used)||{x:(P.car?P.car.x:P.x)+rr(-20,20),z:(P.car?P.car.z:P.z)+rr(-20,20)};b.x=s.x;b.z=s.z;used.push(s)}}
 function setBubs(vals){clearBubs();vals.forEach((v,i)=>{const b=lb[i];b.on=true;b.val=v;b.wob=0;b.cool=0;b.sp.visible=true;drawBub(b,v,LBCOL[i%LBCOL.length])});placeBubs()}
-function lsay(t,force){if((save.low&&!force)||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.9;u.pitch=1.1;speechSynthesis.speak(u)}catch(_){}}
+// pick the most natural-sounding English voice the device has (downloaded "Premium"/"Enhanced" voices first), never the novelty ones
+const LV_BAD=/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley|compact/i;
+const LV_GOOD=['ava','zoe','samantha','allison','susan','evan','nathan','serena','kate','karen','moira','tessa','google us english','google uk english female','microsoft aria','microsoft jenny'];
+let lVoice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)&&!LV_BAD.test(v.name));let best=null,bs=-1;
+  for(const v of vs){const n=v.name.toLowerCase();let sc=0;if(/premium/.test(n))sc+=60;else if(/enhanced|natural|neural/.test(n))sc+=40;
+    const g=LV_GOOD.findIndex(k=>n.includes(k));if(g>=0)sc+=30-g;if(/en[-_](us|gb|au|ie)/i.test(v.lang))sc+=5;if(v.localService)sc+=2;if(sc>bs){bs=sc;best=v}}
+  lVoice=best}catch(_){}}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',pickVoice)}
+function lsay(t,force){if((save.low&&!force)||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();if(!lVoice)pickVoice();const u=new SpeechSynthesisUtterance(t);if(lVoice){u.voice=lVoice;u.lang=lVoice.lang}u.rate=.92;u.pitch=1;speechSynthesis.speak(u)}catch(_){}}
 function lsayUnlock(){try{if('speechSynthesis' in window&&!save.low){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(_){}}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function numOpts(ans,lo,hi,n){const o=new Set([ans]);if(ans>=10){const r=+String(ans).split('').reverse().join('');if(r!==ans&&r>=lo&&r<=hi)o.add(r)}
