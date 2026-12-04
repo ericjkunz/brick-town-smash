@@ -97,6 +97,7 @@ Added later (Dec 2026):
 - car tricks: `startTrick`/`endTrick` spin the car's inner group (`c.sp`) during jumps
 - sirens: cars with `siren:1` in `CT`; H key, controller view button, touch button
 - offline and home screen: `sw.js` (service worker), `manifest.webmanifest` and `icon-180/192/512.png` sit beside `index.html`. The page is network-first (fresh when online, saved copy when offline); three.js, the font and the icons are cached on first visit. Bump `VERSION` in `sw.js` if you add or rename files it caches. A home screen copy on iOS has its own saved progress and settings, separate from Safari. The browser pane in the Claude app will not register service workers; test offline with headless Chrome driven over its DevTools port instead.
+- learn and play (📚 on the start screen, HUD and garage, L key, controller right stick click; `save.learn`): optional tasks shown in a banner and read aloud with the browser's speech (skipped in low sound mode unless 🔊 is tapped). Maths, find a number, spell a word, match a word to a picture use floating `lb` bubble sprites placed on roads near the player; "smash a red car" spawns matching cars nearby and counts hits via `learnHit`. Difficulty `save.learnLvl` rises every 4 wins.
 - garage menu (🔧, G key, controller menu button) and grown-up settings (⚙️, O key) with a play timer and low sound mode (`save.low`)
 
 Directions: a heading of 0 faces +Z, and "right" of a car is (-cos, sin) of its heading. Turning right decreases the heading.

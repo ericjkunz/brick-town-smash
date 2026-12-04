@@ -109,6 +109,23 @@ body{background:var(--sky);color:var(--ink);font-family:var(--font-display);font
 .pkey.emo{background:#fff1cf}
 .pkey:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 @media (max-height:430px){#gplate canvas{width:100px;height:44px}#pcard{padding:8px 12px;gap:4px}#ptop canvas{width:128px;height:56px}.pkey{width:46px;height:46px}#pkeys{gap:6px}}
+#lplay{font:700 20px/1 var(--font-display);background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:18px;padding:10px 18px;box-shadow:0 5px 0 var(--ink);cursor:pointer;touch-action:none}
+#playrow{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+#lplay.on{background:var(--brick-yellow)}
+#bLearn{pointer-events:auto;width:58px;height:58px;border-radius:50%;border:3px solid var(--ink);background:var(--paper);box-shadow:0 4px 0 var(--ink);font-size:28px;display:grid;place-items:center;padding:0;cursor:pointer;touch-action:none}
+#bLearn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+#bLearn.on,#glearn.on{background:var(--brick-yellow)}
+#learn{position:fixed;z-index:3;left:50%;transform:translateX(-50%);top:calc(var(--st) + 78px);display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);box-sizing:border-box;
+  background:var(--paper);border:4px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:6px 20px 6px 6px;font-size:30px;line-height:1.1;pointer-events:none;white-space:nowrap}
+#lsay{pointer-events:auto;flex:0 0 auto;width:52px;height:52px;border-radius:50%;border:3px solid var(--ink);background:var(--brick-blue);font-size:24px;padding:0;display:grid;place-items:center;cursor:pointer;touch-action:none}
+#ltext .lq{font-size:38px;font-variant-numeric:tabular-nums}
+#ltext .lemo{font-size:40px;vertical-align:middle}
+#ltext .lsp i{font-style:normal;letter-spacing:.06em;color:#9aa1ad}
+#ltext .lsp i.done{color:var(--brick-green);-webkit-text-stroke:1px var(--ink)}
+#ltext .lsp i.next{color:var(--ink);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px}
+#ltext .lsw{display:inline-block;width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);vertical-align:middle;margin:0 4px}
+@media (max-height:430px){#learn{top:calc(var(--st) + 66px);font-size:24px}#ltext .lq{font-size:30px}#ltext .lemo{font-size:32px}#lsay{width:44px;height:44px}#bLearn{width:50px;height:50px}#lplay{font-size:17px;padding:7px 14px}}
+@media (orientation:portrait) and (max-width:700px){#hudR{flex-wrap:wrap;justify-content:flex-end;flex:0 0 200px;row-gap:12px}#hp{order:4;width:110px}#bSet{order:5}#learn{left:136px;right:10px;transform:none;top:calc(var(--st) + 140px);font-size:20px;white-space:normal;padding-right:12px}#ltext .lq{font-size:28px}#ltext .lemo{font-size:30px}}
 .cant{animation:nope .35s}
 @keyframes nope{0%,100%{translate:0}25%{translate:-6px}75%{translate:6px}}
 @media (max-height:430px){.gcar{width:98px}.gcar img{width:86px;height:58px}.gcol{width:54px}.gcol b{width:42px;height:42px}#gcard{gap:2px;padding:6px 12px}
@@ -163,8 +180,9 @@ h1 span{color:var(--brick-red)}
     <div class="pill"><span class="dot barn">★</span><span id="finds">0</span></div>
     <div class="pill" id="clockPill" hidden><span class="dot clock">⏱</span><span id="clock">0</span></div>
   </div>
-  <div id="hudR"><div id="hp" hidden><div id="hpfill"></div></div><button id="bGarage" type="button" aria-label="Garage" hidden>🔧</button><button id="bSet" type="button" aria-label="Settings">⚙️</button></div>
+  <div id="hudR"><div id="hp" hidden><div id="hpfill"></div></div><button id="bLearn" type="button" aria-label="Learn and play" hidden>📚</button><button id="bGarage" type="button" aria-label="Garage" hidden>🔧</button><button id="bSet" type="button" aria-label="Settings">⚙️</button></div>
 </div>
+<div id="learn" hidden><button id="lsay" type="button" aria-label="Say it again">🔊</button><div id="ltext"></div></div>
 <div id="toast"></div>
 <div id="hint"></div>
 
@@ -182,7 +200,7 @@ h1 span{color:var(--brick-red)}
 
 <div id="garage" hidden>
   <div id="gcard">
-    <div id="gtop"><div class="pill"><span class="dot"></span><span id="gcoins">0</span></div><div id="gtitle">Garage</div><div class="step"><button id="gset" class="sbtn" type="button" aria-label="Settings">⚙️</button><button id="gclose" type="button" aria-label="Close">✕</button></div></div>
+    <div id="gtop"><div class="pill"><span class="dot"></span><span id="gcoins">0</span></div><div id="gtitle">Garage</div><div class="step"><button id="glearn" class="sbtn" type="button" aria-label="Learn and play">📚</button><button id="gset" class="sbtn" type="button" aria-label="Settings">⚙️</button><button id="gclose" type="button" aria-label="Close">✕</button></div></div>
     <div id="gcars" class="grow"></div>
     <div id="gcols" class="grow"></div>
     <div id="gbot"><button id="gplate" type="button" aria-label="Change license plate"><canvas width="512" height="224"></canvas><span>✏️</span></button><button id="gdrive" type="button">Drive!</button></div>
@@ -222,11 +240,12 @@ h1 span{color:var(--brick-red)}
 <div id="start">
   <div id="card">
     <h1>Brick Town <span>Smash</span></h1>
-    <button id="go" type="button">Play</button>
+    <div id="playrow"><button id="go" type="button">Play</button>
+    <button id="lplay" type="button">📚 Learn and play: <span id="lstate">off</span></button></div>
     <div id="how">
-      <b>Touch:</b> left thumb steers and walks · push it all the way to run · buttons on the right · 🔧 garage<br>
-      <b>Controller:</b> stick to steer · RT go · LT stop · X pew · Y in and out · A jump · B run · view button siren · menu button garage<br>
-      <b>Keys:</b> arrows or WASD · space pew · E in and out · shift run · Q jump · H siren · G garage
+      <b>Touch:</b> left thumb steers and walks · push it all the way to run · buttons on the right · 🔧 garage · 📚 learn and play<br>
+      <b>Controller:</b> stick to steer · RT go · LT stop · X pew · Y in and out · A jump · B run · view button siren · menu button garage · right stick click learn and play<br>
+      <b>Keys:</b> arrows or WASD · space pew · E in and out · shift run · Q jump · H siren · G garage · L learn and play
     </div>
     <div id="rot">Turn your phone sideways for the best view</div>
   </div>
@@ -288,7 +307,7 @@ const lighten=(c,k)=>new T.Color(c).lerp(new T.Color(0xffffff),k).getHex();
 
 /* ---------- saved progress (coins, unlocks, settings; stays on this device) ---------- */
 const SAVE_K='bts-save-v1';
-const save={coins:0,own:[],cols:[],car:'sedan',col:0xe23b3b,plate:['B','E','N'],finds:0,low:false,timerOn:false,timerMin:30,timerUsed:0};
+const save={coins:0,own:[],cols:[],car:'sedan',col:0xe23b3b,plate:['B','E','N'],finds:0,learn:false,learnLvl:0,learnStars:0,low:false,timerOn:false,timerMin:30,timerUsed:0};
 try{const sv=JSON.parse(localStorage.getItem(SAVE_K)||'null');if(sv&&typeof sv==='object')Object.assign(save,sv)}catch(_){}
 let saveDirty=false,saveT=0;
 function persist(){try{localStorage.setItem(SAVE_K,JSON.stringify(save))}catch(_){}}
@@ -938,7 +957,7 @@ function carCar(){
       a.heading+=clamp((ac*oa*nx-as*oa*nz)*pen*.06,-.06,.06);b.heading-=clamp((bc*ob*nx-bs*ob*nz)*pen*.06,-.06,.06);
       const rel=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;
       if(rel<0){const jm=-(1.45)*rel/(1/ma+1/mb);a.vx+=nx*jm/ma;a.vz+=nz*jm/ma;b.vx-=nx*jm/mb;b.vz-=nz*jm/mb;if(-rel>hit){hit=-rel;hx=(a.x+b.x)/2;hz=(a.z+b.z)/2}}}
-    if(hit>5&&a.hitCd<=0&&b.hitCd<=0){a.hitCd=b.hitCd=.2;const pl=a===P.car||b===P.car,d=dist2P(hx,hz);
+    if(hit>5&&a.hitCd<=0&&b.hitCd<=0){a.hitCd=b.hitCd=.2;const pl=a===P.car||b===P.car,d=dist2P(hx,hz);if(pl)learnHit(a===P.car?b:a);
       sfx.crash(hit/26,d);sparks(hx,1,hz,pl?10:4);if(pl)shake=Math.max(shake,hit*.025);
       const base=Math.max(0,hit-6)*7*(pl?1:.2);
       let da=base*clamp(b.t.mass/a.t.mass,.4,2.6),db=base*clamp(a.t.mass/b.t.mass,.4,2.6);
@@ -1092,7 +1111,7 @@ function updateBolts(dt){
       for(const c of cars){if(c===b.owner)continue;const ex=b.x-c.x,ez=b.z-c.z;if(ex*ex+ez*ez>36||b.y<c.y||b.y>c.y+2.6)continue;
         const sh=Math.sin(c.heading),ch=Math.cos(c.heading);let h=false;
         for(const o of c.offs){const fx=b.x-(c.x+sh*o),fz=b.z-(c.z+ch*o);if(fx*fx+fz*fz<(c.r+.35)*(c.r+.35)){h=true;break}}
-        if(h){sparks(b.x,b.y,b.z,9);c.vx+=b.dx*2/c.t.mass;c.vz+=b.dz*2/c.t.mass;sfx.crash(.25,dist2P(c.x,c.z));damage(c,34);dead=true;break}}
+        if(h){sparks(b.x,b.y,b.z,9);c.vx+=b.dx*2/c.t.mass;c.vz+=b.dz*2/c.t.mass;sfx.crash(.25,dist2P(c.x,c.z));learnHit(c);damage(c,34);dead=true;break}}
       if(dead)break;
       for(const m of mons){if(!m.on)continue;const ex=b.x-m.x,ez=b.z-m.z,rs=m.r+.5;if(ex*ex+ez*ez<rs*rs&&b.y>m.y-.3&&b.y<m.y+m.h+.3){m.kx+=b.dx*5;m.kz+=b.dz*5;m.vy=Math.max(m.vy,5);zap(m);dead=true;break}}
       if(dead)break;
@@ -1102,7 +1121,7 @@ function updateBolts(dt){
 
 /* ---------- input ---------- */
 const inp={run:false,mx:0,my:0,gas:0,brake:0,fire:false,act:false,jump:false,hb:false,lookX:0,lookY:0,garage:false,siren:false};
-const keys={};let keyAct=false,keyJump=false,keyGarage=false,keySiren=false;
+const keys={};let keyAct=false,keyJump=false,keyGarage=false,keySiren=false,padLr=false;
 const MENUKEY={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',Enter:'ok',Space:'ok',Escape:'back'};
 window.addEventListener('keydown',e=>{
   if(garageOpen&&plateOpen){if(e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();
@@ -1110,7 +1129,7 @@ window.addEventListener('keydown',e=>{
     else if(MENUKEY[e.code]&&(!e.repeat||e.code.startsWith('Arrow')))menuInput(MENUKEY[e.code]);return}
   if(garageOpen||setOpen||timesUp){let a=MENUKEY[e.code];if(e.code==='KeyG'&&garageOpen)a='back';if(e.code==='KeyO'&&setOpen)a='back';if(a){menuInput(a);e.preventDefault()}return}
   if(e.repeat)return;keys[e.code]=true;if(e.code==='KeyE'||e.code==='Enter')keyAct=true;if(e.code==='KeyQ')keyJump=true;
-  if(e.code==='KeyG')keyGarage=true;if(e.code==='KeyH')keySiren=true;if(e.code==='KeyO'){openSettings();return}
+  if(e.code==='KeyG')keyGarage=true;if(e.code==='KeyH')keySiren=true;if(e.code==='KeyO'){openSettings();return}if(e.code==='KeyL'){setLearn(!save.learn);return}
   if(!started&&(e.code==='Enter'||e.code==='Space'))startGame();if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});
 window.addEventListener('keyup',e=>{keys[e.code]=false});
 const tb={gas:false,brake:false,fire:false,jump:false};let tAct=false,tJump=false,tSiren=false,dragX=0,dragY=0;
@@ -1161,7 +1180,7 @@ function readInput(dt){
     gas=Math.max(gas,B(7),P.car?B(0):0);brake=Math.max(brake,B(6),P.car?B(1):0);
     if(B(2)>.5||B(5)>.5||(!P.car&&B(7)>.5))fire=true;if(B(4)>.5)hb=true;if(B(1)>.5||B(10)>.5)run=true;
     const y=B(3)>.5,a=B(0)>.5;if(y&&!padY)act=true;if(a&&!padA)jump=true;padY=y;padA=a;
-    const st=B(9)>.5,sv=B(8)>.5;if(st&&!padSt&&wasStarted)garage=true;if(sv&&!padSv)siren=true;padSt=st;padSv=sv;
+    const st=B(9)>.5,sv=B(8)>.5;if(st&&!padSt&&wasStarted)garage=true;const lr=B(11)>.5;if(lr&&!padLr&&wasStarted)setLearn(!save.learn);padLr=lr;if(sv&&!padSv)siren=true;padSt=st;padSv=sv;
     lx+=rx*2.6*dt;ly+=ry*1.6*dt}
   inp.mx=clamp(mx,-1,1);inp.my=clamp(my,-1,1);inp.gas=gas;inp.brake=brake;inp.fire=fire;inp.act=act;inp.jump=jump;inp.hb=hb;inp.run=run;inp.lookX=lx;inp.lookY=ly;inp.garage=garage;inp.siren=siren}
 
@@ -1233,7 +1252,7 @@ function buildGarage(){
   ALLCOLS.forEach(([c,p],i)=>{const b=document.createElement('button');b.type='button';b.className='gcol'+(p?' fancy':'');b.setAttribute('aria-label','Colour '+(i+1));
     const sw=document.createElement('b');sw.style.backgroundColor=hex(c);b.appendChild(sw);const pr=document.createElement('span');pr.className='price';b.appendChild(pr);
     b.addEventListener('click',()=>{gf={row:2,i};pickCol(c)});elGK.appendChild(b)});
-  $('gplate').addEventListener('click',openPlate);elGD.addEventListener('click',()=>closeGarage(true));elGX.addEventListener('click',()=>closeGarage(false));elGS.addEventListener('click',()=>openSettings('garage'));}
+  $('gplate').addEventListener('click',openPlate);elGD.addEventListener('click',()=>closeGarage(true));elGX.addEventListener('click',()=>closeGarage(false));elGS.addEventListener('click',()=>openSettings('garage'));$('glearn').addEventListener('click',()=>setLearn(!save.learn));}
 function refreshGarage(){elGCo.textContent=coinCount;
   [...elGC.children].forEach((b,i)=>{const t=ALLCARS[i],own=owns(t),pr=CT[t].price||0;b.classList.toggle('sel',gs.car===t);b.classList.toggle('locked',!own);b.classList.toggle('poor',!own&&coinCount<pr);
     b.lastChild.innerHTML=own?'':'<i></i>'+pr;const key=t+'|'+gs.col;if(b.firstChild.dataset.k!==key){b.firstChild.src=thumb(t,gs.col);b.firstChild.dataset.k=key}});
@@ -1247,8 +1266,8 @@ function pickCol(c){const el=elGK.children[ALLCOLS.findIndex(a=>a[0]===c)];
   if(ownCol(c)){gs.col=c;sfx.click()}
   else if(coinCount>=colPrice(c)){coinCount-=colPrice(c);save.cols.push(c);gs.col=c;sfx.prize();saveDirty=true;hudDirty=true}
   else{nope(el);return}refreshGarage()}
-const rowEls=r=>r===0?[elGS,elGX]:r===1?[...elGC.children]:r===2?[...elGK.children]:[$('gplate'),elGD];
-function gMove(dr,di){if(dr){gf.row=clamp(gf.row+dr,0,3);gf.i=gf.row===1?ALLCARS.indexOf(gs.car):gf.row===2?Math.max(0,ALLCOLS.findIndex(a=>a[0]===gs.col)):1}
+const rowEls=r=>r===0?[$('glearn'),elGS,elGX]:r===1?[...elGC.children]:r===2?[...elGK.children]:[$('gplate'),elGD];
+function gMove(dr,di){if(dr){gf.row=clamp(gf.row+dr,0,3);gf.i=gf.row===1?ALLCARS.indexOf(gs.car):gf.row===2?Math.max(0,ALLCOLS.findIndex(a=>a[0]===gs.col)):gf.row===0?0:1}
   else gf.i=clamp(gf.i+di,0,rowEls(gf.row).length-1);menuFocus()}
 function gPress(){const el=rowEls(gf.row)[gf.i];if(el)el.click()}
 let gpPrev={a:true,b:true,dir:''},gRep=0;
@@ -1335,6 +1354,89 @@ function padMenu(dt){const pads=navigator.getGamepads?navigator.getGamepads():[]
   if(dir){gRep-=dt;if(dir!==gpPrev.dir||gRep<=0){gRep=dir!==gpPrev.dir?.4:.15;menuInput(dir)}}gpPrev.dir=dir;
   const a=B(0),b=B(1)||B(9);if(a&&!gpPrev.a)menuInput('ok');if(b&&!gpPrev.b)menuInput('back');gpPrev.a=a;gpPrev.b=b}
 
+/* ---------- learn and play: gentle maths, reading and colour tasks (optional, toggled with 📚 / L / right stick click) ---------- */
+const LCOL={red:[0xe23b3b],blue:[0x2a7bff],green:[0x29c26a],orange:[0xff8c1a],purple:[0x9b5de5],pink:[0xff5fa2],yellow:[0xffcc00,0xffd23f]};
+const LWORDS=[['CAT','🐱'],['DOG','🐶'],['SUN','☀️'],['BUS','🚌'],['CAR','🚗'],['HAT','🎩'],['BEE','🐝'],['PIG','🐷'],['COW','🐮'],['FOX','🦊'],['EGG','🥚'],['BED','🛏️'],
+  ['FISH','🐟'],['STAR','⭐'],['CAKE','🎂'],['FROG','🐸'],['DUCK','🦆'],['TREE','🌳'],['BALL','⚽'],['MOON','🌙'],['BOAT','⛵'],['BEAR','🐻']];
+const LBCOL=['#ffd23f','#8fe0ff','#b6ff8a','#ffb3d9','#ffc27a','#d4c4ff'];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const elL=$('learn'),elLT=$('ltext');
+const L={task:null,next:0,relocT:0,spawnT:0};
+const lb=[];
+for(let i=0;i<8;i++){const cv=document.createElement('canvas');cv.width=cv.height=256;const tex=new T.CanvasTexture(cv);
+  const sp=new T.Sprite(new T.SpriteMaterial({map:tex,fog:false,transparent:true}));sp.scale.set(4.4,4.4,1);sp.visible=false;scene.add(sp);
+  lb.push({sp,cv,tex,on:false,val:'',x:0,z:0,wob:0,cool:0,ph:i})}
+function drawBub(b,txt,col){const x=b.cv.getContext('2d');x.clearRect(0,0,256,256);
+  x.beginPath();x.arc(128,128,112,0,7);x.fillStyle=col;x.fill();x.lineWidth=14;x.strokeStyle='#1d2433';x.stroke();
+  x.fillStyle='#1d2433';x.textAlign='center';x.textBaseline='middle';const f=z=>'700 '+z+'px Fredoka,"Arial Rounded MT Bold",Arial,sans-serif';
+  x.font=f(150);const w=x.measureText(txt).width;if(w>180)x.font=f(150*180/w);x.fillText(txt,128,138);b.tex.needsUpdate=true}
+function lspot(minD,maxD,avoid){const px=P.car?P.car.x:P.x,pz=P.car?P.car.z:P.z;
+  for(let k=0;k<300;k++){let x,z,h=null;
+    if(k<200){const r=Math.random();if(r<.4){x=road(ri(0,NR-1));z=rr(-196,196);h=0}else if(r<.8){z=road(ri(0,NR-1));x=rr(-196,196);h=PI/2}else{x=rpick(EROADS);z=(Math.random()<.5?1:-1)*rr(205,435);h=0}}
+    else{const a=rr(0,2*PI),d=rr(minD,maxD);x=px+Math.sin(a)*d;z=pz+Math.cos(a)*d}
+    const d=Math.hypot(x-px,z-pz);if(d<minD||d>maxD)continue;
+    if(Math.abs(x)>BX-6||Math.abs(z)>BZ-6||pointIn(x,1,z)||groundH(x,z)>.05)continue;
+    if(avoid.some(o=>Math.hypot(o.x-x,o.z-z)<11))continue;
+    return{x,z,h:h===null?rr(0,2*PI):h}}
+  return null}
+function clearBubs(){for(const b of lb){b.on=false;b.sp.visible=false}}
+function placeBubs(){const used=[];
+  for(const b of lb){if(!b.on)continue;const s=lspot(16,60,used)||lspot(10,110,used)||{x:(P.car?P.car.x:P.x)+rr(-20,20),z:(P.car?P.car.z:P.z)+rr(-20,20)};b.x=s.x;b.z=s.z;used.push(s)}}
+function setBubs(vals){clearBubs();vals.forEach((v,i)=>{const b=lb[i];b.on=true;b.val=v;b.wob=0;b.cool=0;b.sp.visible=true;drawBub(b,v,LBCOL[i%LBCOL.length])});placeBubs()}
+function lsay(t,force){if((save.low&&!force)||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.9;u.pitch=1.1;speechSynthesis.speak(u)}catch(_){}}
+function lsayUnlock(){try{if('speechSynthesis' in window&&!save.low){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(_){}}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function numOpts(ans,lo,hi,n){const o=new Set([ans]);if(ans>=10){const r=+String(ans).split('').reverse().join('');if(r!==ans&&r>=lo&&r<=hi)o.add(r)}
+  let g=0;while(o.size<n&&g++<200){const v=ans+ri(-3,3);if(v>=lo&&v<=hi)o.add(v)}while(o.size<n)o.add(ri(lo,hi));return shuffle([...o].map(String))}
+function newTask(){const lvl=clamp(save.learnLvl|0,0,3);
+  const kinds=['add','add','find','spell','word','color'];if(lvl>=1)kinds.push('sub','sub');
+  let k=rpick(kinds),g=0;while(L.task&&k===L.task.k&&g++<10)k=rpick(kinds);
+  const t={k,got:0};
+  if(k==='add'){const m=[5,10,15,20][lvl],a=ri(1,m-1),b=ri(1,m-a);t.ans=String(a+b);t.q=`<span class="lq">${a} + ${b} = ?</span>`;t.say=`What is ${a} plus ${b}?`;setBubs(numOpts(a+b,0,m+3,4))}
+  else if(k==='sub'){const m=[5,6,10,20][lvl],a=ri(2,m),b=ri(1,a-1);t.ans=String(a-b);t.q=`<span class="lq">${a} − ${b} = ?</span>`;t.say=`What is ${a} take away ${b}?`;setBubs(numOpts(a-b,0,m,4))}
+  else if(k==='find'){const m=[10,20,50,99][lvl],n=ri(1,m);t.ans=String(n);t.q=`Find <span class="lq">${n}</span>`;t.say=`Find the number ${n}`;setBubs(numOpts(n,1,m,4))}
+  else if(k==='spell'){const pool=LWORDS.filter(w=>lvl>=2||w[0].length===3),w=rpick(pool);t.word=w[0];t.emo=w[1];
+    const extra=[];while(extra.length<2){const c=String.fromCharCode(65+ri(0,25));if(!t.word.includes(c)&&!extra.includes(c))extra.push(c)}
+    t.say=`Spell ${t.word.toLowerCase()}. ${t.word.split('').join(', ')}.`;setBubs(shuffle(t.word.split('').concat(extra)))}
+  else if(k==='word'){const pool=LWORDS.filter(w=>lvl>=2||w[0].length===3),w=rpick(pool),others=shuffle(pool.filter(o=>o!==w)).slice(0,lvl>=1?3:2);
+    t.ans=w[0];t.q=`Find the word for <span class="lemo">${w[1]}</span>`;t.say='Find the word that goes with the picture';setBubs(shuffle([w[0],...others.map(o=>o[0])]))}
+  else{const name=rpick(Object.keys(LCOL));t.col=name;t.q=`Smash a <b class="lsw" style="background:${hex(LCOL[name][0])}"></b> ${name} car`;t.say=`Smash into a ${name} car!`;clearBubs();ensureTargets(name)}
+  L.task=t;L.relocT=3;L.spawnT=6;showTask();lsay(t.say)}
+function showTask(){const t=L.task;if(!t||!save.learn||!started){elL.hidden=true;return}
+  if(t.k==='spell')t.q=`<span class="lemo">${t.emo}</span> <span class="lq lsp">${t.word.split('').map((c,i)=>`<i class="${i<t.got?'done':i===t.got?'next':''}">${c}</i>`).join('')}</span>`;
+  elLT.innerHTML=t.q;elL.hidden=false}
+function nearCol(name,d){const px=P.car?P.car.x:P.x,pz=P.car?P.car.z:P.z;return cars.filter(c=>c!==P.car&&LCOL[name].includes(c.col)&&Math.hypot(c.x-px,c.z-pz)<d).length}
+function ensureTargets(name){const have=nearCol(name,90),used=[];
+  for(let n=have;n<2;n++){const s=lspot(25,65,used);if(!s)break;used.push(s);const side=Math.random()<.5?-1:1,ox=Math.cos(s.h)*5.5*side,oz=-Math.sin(s.h)*5.5*side;
+    const c=makeCar(rpick(['sedan','sedan','pickup','sports']),LCOL[name][0],s.x+ox,s.z+oz,s.h);c.learn=true;c.used=true;puff(c.x,1,c.z,0xffffff,4)}}
+function learnWin(x,y,z){sfx.trick();toast(rpick(['Great job!','You got it!','Super!','Well done!','Yay!']));lsay(rpick(['Great job!','You got it!','Super!','Well done!']));
+  for(let i=0;i<40;i++)brick(x,y+1.5,z,rr(-9,9),rr(7,15),rr(-9,9),.3,.3,.3,_c.setHSL(Math.random(),.9,.6).getHex(),rr(1.2,2.4));
+  dropCoins(x,y,z,5);save.learnStars=(save.learnStars|0)+1;if(save.learnStars%4===0&&(save.learnLvl|0)<3)save.learnLvl=(save.learnLvl|0)+1;saveDirty=true;hudDirty=true;
+  clearBubs();L.task=null;L.next=time+2.4;elL.hidden=true}
+function learnPick(b){const t=L.task;if(!t)return;
+  if(t.k==='spell'){if(b.val===t.word[t.got]){t.got++;b.on=false;b.sp.visible=false;sparks(b.x,3,b.z,14,0xffd23f);sfx.coin();
+      if(t.got>=t.word.length){lsay(t.word.toLowerCase());learnWin(b.x,0,b.z)}else{lsay(t.word[t.got]);showTask()}return}}
+  else if(b.val===t.ans){learnWin(b.x,0,b.z);return}
+  b.cool=1.2;b.wob=.7;sfx.nope();lsay('Try again!')}
+function learnHit(c){const t=L.task;if(!save.learn||!t||t.k!=='color'||!c||c===P.car)return;if(LCOL[t.col].includes(c.col))learnWin(c.x,c.y,c.z)}
+function setLearn(on){save.learn=!!on;saveDirty=true;persist();sfx.click();
+  if(on){L.task=null;L.next=time+.8;lsayUnlock()}else{clearBubs();L.task=null;elL.hidden=true;try{speechSynthesis.cancel()}catch(_){}}
+  learnBtns()}
+function learnBtns(){const on=!!save.learn;$('lstate').textContent=on?'on':'off';$('lplay').classList.toggle('on',on);$('bLearn').classList.toggle('on',on);$('glearn').classList.toggle('on',on)}
+function updateLearn(dt){
+  if(!save.learn||!started)return;
+  if(!L.task){if(time>L.next)newTask();return}
+  const px=P.car?P.car.x:P.x,pz=P.car?P.car.z:P.z,py=P.car?P.car.y:P.y,rad=P.car?3.9:2.6;let near=false;
+  for(const b of lb){if(!b.on)continue;b.cool-=dt;b.wob=Math.max(0,b.wob-dt);
+    const s=4.4*(1+Math.sin(b.wob*30)*b.wob*.25);b.sp.scale.set(s,s,1);b.sp.position.set(b.x,3.3+Math.sin(time*2.2+b.ph)*.35,b.z);
+    const dx=px-b.x,dz=pz-b.z,d2=dx*dx+dz*dz;if(d2<130*130)near=true;if(d2<rad*rad&&py<7&&b.cool<=0)learnPick(b);if(!L.task)return}
+  L.relocT-=dt;if(L.relocT<=0){L.relocT=3;if(L.task.k!=='color'&&!near)placeBubs()}
+  if(L.task.k==='color'){L.spawnT-=dt;if(L.spawnT<=0){L.spawnT=6;if(!nearCol(L.task.col,120))ensureTargets(L.task.col)}}}
+$('lsay').addEventListener('pointerdown',e=>{e.preventDefault();if(L.task)lsay(L.task.say,true)});
+$('bLearn').addEventListener('pointerdown',e=>{e.preventDefault();setLearn(!save.learn)});
+$('lplay').addEventListener('pointerdown',e=>{e.preventDefault();setLearn(!save.learn)});
+learnBtns();
+
 /* ---------- player licence plate ---------- */
 let plateCar=null;const plates=[],plateCv=document.createElement('canvas');plateCv.width=512;plateCv.height=224;
 if(!Array.isArray(save.plate)||!save.plate.length||save.plate.length>PMAX||!save.plate.every(ch=>PLET.includes(ch)||PEMO.includes(ch)))save.plate=['B','E','N'];
@@ -1386,7 +1488,7 @@ function update(dt){
     if(c.hp<c.t.hp*.55){c.smokeT-=dt;if(c.smokeT<=0){c.smokeT=c.hp<c.t.hp*.28?.07:.16;const sh=Math.sin(c.heading),ch=Math.cos(c.heading);
       puff(c.x+sh*c.t.L*.35,c.y+c.def.ride+.9,c.z+ch*c.t.L*.35,c.hp<c.t.hp*.28?(Math.random()<.4?0xff8c1a:0x3a3f48):0x9aa1ad)}}}
   if(plateCar!==P.car)setPlate(P.car);
-  updateBolts(dt);updateBoxes(dt);updateMons(dt);updateBarns(dt);bricks.update(dt);rounds.update(dt);updateCoins(dt);
+  updateBolts(dt);updateBoxes(dt);updateMons(dt);updateBarns(dt);updateLearn(dt);bricks.update(dt);rounds.update(dt);updateCoins(dt);
   if(snowK>.05){let n=snowK*70*dt;while(n>0){if(n>=1||Math.random()<n)flakes.spawn({x:camera.position.x+rr(-35,35),y:camera.position.y+rr(3,18),z:camera.position.z+rr(-35,35),vx:rr(-.6,.6),vy:rr(-3.4,-2.4),vz:rr(-.6,.6),sx:.2,sy:.2,sz:.2,col:0xffffff,life:5,g:0,grow:0,wx:2,wy:2,wz:2});n--}}
   flakes.update(dt);
   if(coinCount!==save.coins){save.coins=coinCount;saveDirty=true}
@@ -1414,14 +1516,14 @@ spawnParked(0,'monster',stuntSlots[0]);spawnParked(0,'sports',stuntSlots[1]);spa
 for(let i=0;i<PARK_N-3;i++)spawnParked(0);
 for(let i=0;i<AI_N;i++)spawnAI(25);
 barns.slice().sort(()=>Math.random()-.5).slice(0,5).forEach(fillBarn);
-function startGame(){if(started||setOpen)return;started=true;initAudio();$('start').hidden=true;$('bGarage').hidden=false;
+function startGame(){if(started||setOpen)return;started=true;initAudio();$('start').hidden=true;$('bGarage').hidden=false;$('bLearn').hidden=false;if(save.learn){L.next=time+1.5;lsayUnlock()}
   if(save.timerOn&&save.timerUsed>=save.timerMin*60)showTimesUp();camYaw=P.car?P.car.heading:camYaw;camPitch=.34;hudDirty=true;
   if(!isTouch&&!padSeen)showHint('Arrows drive · space pew · E in and out · shift run · Q jump',6);
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(_){}}
 $('go').addEventListener('click',startGame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persist();if(AC){if(document.hidden)AC.suspend();else if(started)AC.resume()}});
 window.addEventListener('pointerdown',()=>{if(started&&AC&&AC.state!=='running')AC.resume()});
-window.__game={P,cars,props,coins,inp,get started(){return started},startGame,explode,groundH,step:update,mystery,mons,barns,save,CT,giveCar,openGarage,openSettings,closeSettings,openBarn,zap,ramps,
+window.__game={P,cars,props,coins,inp,get started(){return started},startGame,explode,groundH,step:update,mystery,mons,barns,save,CT,giveCar,openGarage,openSettings,closeSettings,openBarn,zap,ramps,setLearn,L,lb,learnHit,newTask,
   get coinCount(){return coinCount},set coinCount(v){coinCount=v},get timesUp(){return timesUp},get garageOpen(){return garageOpen},get setOpen(){return setOpen}};
 requestAnimationFrame(frame);
 if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
