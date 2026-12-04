@@ -1391,12 +1391,11 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 function numOpts(ans,lo,hi,n){const o=new Set([ans]);if(ans>=10){const r=+String(ans).split('').reverse().join('');if(r!==ans&&r>=lo&&r<=hi)o.add(r)}
   let g=0;while(o.size<n&&g++<200){const v=ans+ri(-3,3);if(v>=lo&&v<=hi)o.add(v)}while(o.size<n)o.add(ri(lo,hi));return shuffle([...o].map(String))}
 function newTask(){const lvl=clamp(save.learnLvl|0,0,3);
-  const kinds=['add','add','find','spell','word','color'];if(lvl>=1)kinds.push('sub','sub');
+  const kinds=['add','add','add','spell','word','color'];if(lvl>=1)kinds.push('sub','sub');
   let k=rpick(kinds),g=0;while(L.task&&k===L.task.k&&g++<10)k=rpick(kinds);
   const t={k,got:0};
-  if(k==='add'){const m=[5,10,15,20][lvl],a=ri(1,m-1),b=ri(1,m-a);t.ans=String(a+b);t.q=`<span class="lq">${a} + ${b} = ?</span>`;t.say=`What is ${a} plus ${b}?`;setBubs(numOpts(a+b,0,m+3,4))}
-  else if(k==='sub'){const m=[5,6,10,20][lvl],a=ri(2,m),b=ri(1,a-1);t.ans=String(a-b);t.q=`<span class="lq">${a} − ${b} = ?</span>`;t.say=`What is ${a} take away ${b}?`;setBubs(numOpts(a-b,0,m,4))}
-  else if(k==='find'){const m=[10,20,50,99][lvl],n=ri(1,m);t.ans=String(n);t.q=`Find <span class="lq">${n}</span>`;t.say=`Find the number ${n}`;setBubs(numOpts(n,1,m,4))}
+  if(k==='add'){const m=[5,10,15,20][lvl],a=ri(1,m-1),b=ri(1,m-a);t.ans=String(a+b);t.q=`What is <span class="lq">${a} + ${b}</span>?`;t.say=`What is ${a} plus ${b}?`;setBubs(numOpts(a+b,0,m+3,4))}
+  else if(k==='sub'){const m=[5,6,10,20][lvl],a=ri(2,m),b=ri(1,a-1);t.ans=String(a-b);t.q=`What is <span class="lq">${a} − ${b}</span>?`;t.say=`What is ${a} take away ${b}?`;setBubs(numOpts(a-b,0,m,4))}
   else if(k==='spell'){const pool=LWORDS.filter(w=>lvl>=2||w[0].length===3),w=rpick(pool);t.word=w[0];t.emo=w[1];
     const extra=[];while(extra.length<2){const c=String.fromCharCode(65+ri(0,25));if(!t.word.includes(c)&&!extra.includes(c))extra.push(c)}
     t.say=`Spell ${t.word.toLowerCase()}. ${t.word.split('').join(', ')}.`;setBubs(shuffle(t.word.split('').concat(extra)))}
