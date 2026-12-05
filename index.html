@@ -1373,22 +1373,23 @@ function drawBub(b,txt,col){const x=b.cv.getContext('2d');x.clearRect(0,0,256,25
   x.fillStyle='#1d2433';x.textAlign='center';x.textBaseline='middle';const f=z=>'700 '+z+'px Fredoka,"Arial Rounded MT Bold",Arial,sans-serif';
   x.font=f(150);const w=x.measureText(txt).width;if(w>180)x.font=f(150*180/w);x.fillText(txt,128,138);b.tex.needsUpdate=true}
 function lfwd(){const c=P.car;if(c){const sp=Math.hypot(c.vx,c.vz);return sp>2?{x:c.vx/sp,z:c.vz/sp}:{x:Math.sin(c.heading),z:Math.cos(c.heading)}}return{x:Math.sin(P.face),z:Math.cos(P.face)}}
-function lspot(minD,maxD,avoid,fwd){const px=P.car?P.car.x:P.x,pz=P.car?P.car.z:P.z;
+const LSAME=30; // matching bubbles stay at least this far apart
+function lspot(minD,maxD,avoid,fwd,val){const px=P.car?P.car.x:P.x,pz=P.car?P.car.z:P.z;
   for(let k=0;k<400;k++){let x,z,h=null;const strict=fwd&&k<300;
     if(k<250){const r=Math.random();if(r<.4){x=road(ri(0,NR-1));z=rr(-196,196);h=0}else if(r<.8){z=road(ri(0,NR-1));x=rr(-196,196);h=PI/2}else{x=rpick(EROADS);z=(Math.random()<.5?1:-1)*rr(205,435);h=0}}
     else{const a=fwd?Math.atan2(fwd.x,fwd.z)+rr(-1,1):rr(0,2*PI),d=rr(minD,maxD);x=px+Math.sin(a)*d;z=pz+Math.cos(a)*d}
     const d=Math.hypot(x-px,z-pz);if(d<minD||d>maxD)continue;
     if(strict&&((x-px)*fwd.x+(z-pz)*fwd.z)/d<.45)continue;
     if(Math.abs(x)>BX-6||Math.abs(z)>BZ-6||pointIn(x,1,z)||groundH(x,z)>.05)continue;
-    if(avoid.some(o=>Math.hypot(o.x-x,o.z-z)<10))continue;
+    if(avoid.some(o=>Math.hypot(o.x-x,o.z-z)<(val!==undefined&&o.val===val?LSAME:10)))continue;
     return{x,z,h:h===null?rr(0,2*PI):h}}
   return null}
-function moveBub(b,minD,maxD,fwd){const used=lb.filter(o=>o.on&&o!==b),s=lspot(minD,maxD,used,fwd)||lspot(minD,maxD+40,used);if(!s)return false;
+function moveBub(b,minD,maxD,fwd){const used=lb.filter(o=>o.on&&o!==b),s=lspot(minD,maxD,used,fwd,b.val)||lspot(minD,maxD+40,used,undefined,b.val);if(!s)return false;
   b.x=s.x;b.z=s.z;b.pop=0;b.cool=0;b.wob=0;puff(b.x,2.5,b.z,0xffffff,3);return true}
 function lneed(){const t=L.task;return !t?null:t.k==='spell'?t.word[t.got]:t.ans}
 function clearBubs(){for(const b of lb){b.on=false;b.sp.visible=false}}
 function placeBubs(){const used=[];
-  for(const b of lb){if(!b.on)continue;const s=lspot(16,60,used)||lspot(10,110,used)||{x:(P.car?P.car.x:P.x)+rr(-20,20),z:(P.car?P.car.z:P.z)+rr(-20,20)};b.x=s.x;b.z=s.z;used.push(s)}}
+  for(const b of lb){if(!b.on)continue;const s=lspot(16,60,used,undefined,b.val)||lspot(10,110,used,undefined,b.val)||{x:(P.car?P.car.x:P.x)+rr(-20,20),z:(P.car?P.car.z:P.z)+rr(-20,20)};b.x=s.x;b.z=s.z;used.push({x:s.x,z:s.z,val:b.val})}}
 function setBubs(vals){clearBubs();vals.slice(0,lb.length).forEach((v,i)=>{const b=lb[i];b.on=true;b.val=v;b.wob=0;b.cool=0;b.pop=0;b.sp.visible=true;drawBub(b,v,LBCOL[i%LBCOL.length])});placeBubs()}
 // pick the most natural-sounding English voice the device has (downloaded "Premium"/"Enhanced" voices first), never the novelty ones
 const LV_BAD=/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley|compact/i;
