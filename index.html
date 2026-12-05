@@ -1044,9 +1044,9 @@ function poofMon(m){m.on=false;m.g.visible=false;m.t=time+rr(20,32);
   toast(rpick(['Poof!','Zapped!','Bye bye!','Ta-da!','Boing!']))}
 function updateMons(dt){
   for(const m of mons){
-    if(!m.on){if(time>m.t){const s=monSpot(m,started?70:0);if(s)placeMon(m,s);else m.t=time+5}continue}
+    if(!m.on){if(time>m.t){const s=monSpot(m,70);if(s)placeMon(m,s);else m.t=time+5}continue}
     const d=dist2P(m.x,m.z);if(d>200)continue;
-    m.wt-=dt;if(m.wt<=0){m.wt=rr(2,5);if(Math.random()<.3){m.tx=m.x;m.tz=m.z}else{const a=rr(0,2*PI),r=rr(3,13);m.tx=m.hx+Math.sin(a)*r;m.tz=m.hz+Math.cos(a)*r}}
+    m.wt-=dt;if(m.wt<=0){m.wt=rr(2,5);if(Math.random()<.3){m.tx=m.x;m.tz=m.z}else{const a=rr(0,2*PI),r=rr(2,7);m.tx=m.hx+Math.sin(a)*r;m.tz=m.hz+Math.cos(a)*r}}
     m.stun-=dt;m.flash-=dt;
     const gh0=groundH(m.x,m.z),dx=m.tx-m.x,dz=m.tz-m.z,dd=Math.hypot(dx,dz);let mv=false;
     if(dd>.8&&m.stun<=0&&(m.kind!=='blob'||m.y>gh0+.05)){m.x+=dx/dd*m.spd*dt;m.z+=dz/dd*m.spd*dt;mv=true;
