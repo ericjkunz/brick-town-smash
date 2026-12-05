@@ -1036,7 +1036,7 @@ function addMon(kind,reg,pal){const k=CRK[kind],mat=new T.MeshLambertMaterial({v
  ['dino','snow',[0x9fd8ff,0xffffff,0x2a7bff]],['dino','snow',[0xbfe6ff,0xffffff,0xff8fc7]],['dino','snow',[0xd8ccff,0xffffff,0x7fd8ff]],['blob','snow',[0x7fd8ff,0xd4f4ff,0xffffff]],
  ['crab','trop',[0xff5a4a,0xff9a8a,0]],['crab','trop',[0xff8c1a,0xffc27a,0]],['crab','trop',[0xff6fb0,0xffb4d6,0]],['blob','trop',[0xffd23f,0xfff0a0,0x2ec4b6]]].forEach(a=>addMon(...a));
 function monSpot(m,minD){const cand=crSpots.filter(s=>s.reg===m.reg&&dist2P(s.x,s.z)>minD&&!mons.some(o=>o!==m&&o.on&&Math.abs(o.hx-s.x)<6&&Math.abs(o.hz-s.z)<6));return cand.length?rpick(cand):null}
-function placeMon(m,s){m.x=m.hx=m.tx=s.x;m.z=m.hz=m.tz=s.z;m.y=0;m.vy=7;m.hp=m.maxhp;m.on=true;m.g.visible=true;m.kx=m.kz=0;puff(m.x,1,m.z,0xffffff,5)}
+function placeMon(m,s){m.x=m.hx=m.tx=s.x;m.z=m.hz=m.tz=s.z;m.y=0;m.vy=7;m.hp=m.maxhp;m.on=true;m.g.visible=true;m.g.position.set(m.x,0,m.z);m.g.rotation.set(0,m.face,0);m.kx=m.kz=0;puff(m.x,1,m.z,0xffffff,5)}
 function zap(m){if(!m.on)return;m.hp--;m.flash=.45;m.stun=.7;sfx.giggle(dist2P(m.x,m.z));sparks(m.x,m.y+m.h*.6,m.z,8,rpick([0xffd23f,0xff8fc7,0x7fd8ff]));if(m.hp<=0)poofMon(m)}
 function poofMon(m){m.on=false;m.g.visible=false;m.t=time+rr(20,32);
   for(let i=0;i<40;i++)brick(m.x+rr(-1,1),m.y+rr(.5,m.h),m.z+rr(-1,1),rr(-8,8),rr(5,14),rr(-8,8),.3,.3,.3,_c.setHSL(Math.random(),.9,.62).getHex(),rr(1.2,2.4));
