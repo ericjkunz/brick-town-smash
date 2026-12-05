@@ -1394,7 +1394,16 @@ function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]
     const g=LV_GOOD.findIndex(k=>n.includes(k));if(g>=0)sc+=30-g;if(/en[-_](us|gb|au|ie)/i.test(v.lang))sc+=5;if(v.localService)sc+=2;if(sc>bs){bs=sc;best=v}}
   lVoice=best}catch(_){}}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',pickVoice)}
-function lsay(t,force){if((save.low&&!force)||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();if(!lVoice)pickVoice();const u=new SpeechSynthesisUtterance(t);if(lVoice){u.voice=lVoice;u.lang=lVoice.lang}u.rate=.92;u.pitch=1;speechSynthesis.speak(u)}catch(_){}}
+// speak with the chosen voice; if it fails or stays silent (some iPad voices are listed but not usable in Safari), switch to the device's normal voice
+let lNoVoice=false,lSayId=0;
+function lsay(t,force){if((save.low&&!force)||!('speechSynthesis' in window))return;
+  try{speechSynthesis.cancel();if(!lVoice&&!lNoVoice)pickVoice();const id=++lSayId;
+    const go=useV=>{const v=useV&&!lNoVoice?lVoice:null,u=new SpeechSynthesisUtterance(t);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=.92;u.pitch=1;
+      let started=false;u.onstart=()=>{started=true};
+      if(v){const fail=()=>{if(started||id!==lSayId||lNoVoice)return;lNoVoice=true;try{speechSynthesis.cancel()}catch(_){}go(false)};
+        u.onerror=e=>{if(e&&(e.error==='interrupted'||e.error==='canceled'))return;fail()};setTimeout(fail,1600)}
+      speechSynthesis.speak(u)};
+    go(true)}catch(_){}}
 function lsayUnlock(){try{if('speechSynthesis' in window&&!save.low){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(_){}}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function numOpts(ans,lo,hi,n){const o=new Set([ans]);if(ans>=10){const r=+String(ans).split('').reverse().join('');if(r!==ans&&r>=lo&&r<=hi)o.add(r)}
