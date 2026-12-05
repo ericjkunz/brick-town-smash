@@ -1365,26 +1365,31 @@ const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const elL=$('learn'),elLT=$('ltext');
 const L={task:null,next:0,relocT:0,spawnT:0};
 const lb=[];
-for(let i=0;i<8;i++){const cv=document.createElement('canvas');cv.width=cv.height=256;const tex=new T.CanvasTexture(cv);
+for(let i=0;i<16;i++){const cv=document.createElement('canvas');cv.width=cv.height=256;const tex=new T.CanvasTexture(cv);
   const sp=new T.Sprite(new T.SpriteMaterial({map:tex,fog:false,transparent:true}));sp.scale.set(4.4,4.4,1);sp.visible=false;scene.add(sp);
-  lb.push({sp,cv,tex,on:false,val:'',x:0,z:0,wob:0,cool:0,ph:i})}
+  lb.push({sp,cv,tex,on:false,val:'',x:0,z:0,wob:0,cool:0,pop:1,ph:i})}
 function drawBub(b,txt,col){const x=b.cv.getContext('2d');x.clearRect(0,0,256,256);
   x.beginPath();x.arc(128,128,112,0,7);x.fillStyle=col;x.fill();x.lineWidth=14;x.strokeStyle='#1d2433';x.stroke();
   x.fillStyle='#1d2433';x.textAlign='center';x.textBaseline='middle';const f=z=>'700 '+z+'px Fredoka,"Arial Rounded MT Bold",Arial,sans-serif';
   x.font=f(150);const w=x.measureText(txt).width;if(w>180)x.font=f(150*180/w);x.fillText(txt,128,138);b.tex.needsUpdate=true}
-function lspot(minD,maxD,avoid){const px=P.car?P.car.x:P.x,pz=P.car?P.car.z:P.z;
-  for(let k=0;k<300;k++){let x,z,h=null;
-    if(k<200){const r=Math.random();if(r<.4){x=road(ri(0,NR-1));z=rr(-196,196);h=0}else if(r<.8){z=road(ri(0,NR-1));x=rr(-196,196);h=PI/2}else{x=rpick(EROADS);z=(Math.random()<.5?1:-1)*rr(205,435);h=0}}
-    else{const a=rr(0,2*PI),d=rr(minD,maxD);x=px+Math.sin(a)*d;z=pz+Math.cos(a)*d}
+function lfwd(){const c=P.car;if(c){const sp=Math.hypot(c.vx,c.vz);return sp>2?{x:c.vx/sp,z:c.vz/sp}:{x:Math.sin(c.heading),z:Math.cos(c.heading)}}return{x:Math.sin(P.face),z:Math.cos(P.face)}}
+function lspot(minD,maxD,avoid,fwd){const px=P.car?P.car.x:P.x,pz=P.car?P.car.z:P.z;
+  for(let k=0;k<400;k++){let x,z,h=null;const strict=fwd&&k<300;
+    if(k<250){const r=Math.random();if(r<.4){x=road(ri(0,NR-1));z=rr(-196,196);h=0}else if(r<.8){z=road(ri(0,NR-1));x=rr(-196,196);h=PI/2}else{x=rpick(EROADS);z=(Math.random()<.5?1:-1)*rr(205,435);h=0}}
+    else{const a=fwd?Math.atan2(fwd.x,fwd.z)+rr(-1,1):rr(0,2*PI),d=rr(minD,maxD);x=px+Math.sin(a)*d;z=pz+Math.cos(a)*d}
     const d=Math.hypot(x-px,z-pz);if(d<minD||d>maxD)continue;
+    if(strict&&((x-px)*fwd.x+(z-pz)*fwd.z)/d<.45)continue;
     if(Math.abs(x)>BX-6||Math.abs(z)>BZ-6||pointIn(x,1,z)||groundH(x,z)>.05)continue;
-    if(avoid.some(o=>Math.hypot(o.x-x,o.z-z)<11))continue;
+    if(avoid.some(o=>Math.hypot(o.x-x,o.z-z)<10))continue;
     return{x,z,h:h===null?rr(0,2*PI):h}}
   return null}
+function moveBub(b,minD,maxD,fwd){const used=lb.filter(o=>o.on&&o!==b),s=lspot(minD,maxD,used,fwd)||lspot(minD,maxD+40,used);if(!s)return false;
+  b.x=s.x;b.z=s.z;b.pop=0;b.cool=0;b.wob=0;puff(b.x,2.5,b.z,0xffffff,3);return true}
+function lneed(){const t=L.task;return !t?null:t.k==='spell'?t.word[t.got]:t.ans}
 function clearBubs(){for(const b of lb){b.on=false;b.sp.visible=false}}
 function placeBubs(){const used=[];
   for(const b of lb){if(!b.on)continue;const s=lspot(16,60,used)||lspot(10,110,used)||{x:(P.car?P.car.x:P.x)+rr(-20,20),z:(P.car?P.car.z:P.z)+rr(-20,20)};b.x=s.x;b.z=s.z;used.push(s)}}
-function setBubs(vals){clearBubs();vals.forEach((v,i)=>{const b=lb[i];b.on=true;b.val=v;b.wob=0;b.cool=0;b.sp.visible=true;drawBub(b,v,LBCOL[i%LBCOL.length])});placeBubs()}
+function setBubs(vals){clearBubs();vals.slice(0,lb.length).forEach((v,i)=>{const b=lb[i];b.on=true;b.val=v;b.wob=0;b.cool=0;b.pop=0;b.sp.visible=true;drawBub(b,v,LBCOL[i%LBCOL.length])});placeBubs()}
 // pick the most natural-sounding English voice the device has (downloaded "Premium"/"Enhanced" voices first), never the novelty ones
 const LV_BAD=/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley|compact/i;
 const LV_GOOD=['ava','zoe','samantha','allison','susan','evan','nathan','serena','kate','karen','moira','tessa','google us english','google uk english female','microsoft aria','microsoft jenny'];
@@ -1412,13 +1417,13 @@ function newTask(){const lvl=clamp(save.learnLvl|0,0,3);
   const kinds=['add','add','add','spell','word','color'];if(lvl>=1)kinds.push('sub','sub');
   let k=rpick(kinds),g=0;while(L.task&&k===L.task.k&&g++<10)k=rpick(kinds);
   const t={k,got:0};
-  if(k==='add'){const m=[5,10,15,20][lvl],a=ri(1,m-1),b=ri(1,m-a);t.ans=String(a+b);t.q=`What is <span class="lq">${a} + ${b}</span>?`;t.say=`What is ${a} plus ${b}?`;setBubs(numOpts(a+b,0,m+3,4))}
-  else if(k==='sub'){const m=[5,6,10,20][lvl],a=ri(2,m),b=ri(1,a-1);t.ans=String(a-b);t.q=`What is <span class="lq">${a} − ${b}</span>?`;t.say=`What is ${a} take away ${b}?`;setBubs(numOpts(a-b,0,m,4))}
+  if(k==='add'){const m=[5,10,15,20][lvl],a=ri(1,m-1),b=ri(1,m-a);t.ans=String(a+b);t.q=`What is <span class="lq">${a} + ${b}</span>?`;t.say=`What is ${a} plus ${b}?`;setBubs(shuffle(numOpts(a+b,0,m+3,6).concat([t.ans,t.ans])))}
+  else if(k==='sub'){const m=[5,6,10,20][lvl],a=ri(2,m),b=ri(1,a-1);t.ans=String(a-b);t.q=`What is <span class="lq">${a} − ${b}</span>?`;t.say=`What is ${a} take away ${b}?`;setBubs(shuffle(numOpts(a-b,0,m,6).concat([t.ans,t.ans])))}
   else if(k==='spell'){const pool=LWORDS.filter(w=>lvl>=2||w[0].length===3),w=rpick(pool);t.word=w[0];t.emo=w[1];
-    const extra=[];while(extra.length<2){const c=String.fromCharCode(65+ri(0,25));if(!t.word.includes(c)&&!extra.includes(c))extra.push(c)}
-    t.say=`Spell ${t.word.toLowerCase()}. ${t.word.split('').join(', ')}.`;setBubs(shuffle(t.word.split('').concat(extra)))}
-  else if(k==='word'){const pool=LWORDS.filter(w=>lvl>=2||w[0].length===3),w=rpick(pool),others=shuffle(pool.filter(o=>o!==w)).slice(0,lvl>=1?3:2);
-    t.ans=w[0];t.q=`Find the word for <span class="lemo">${w[1]}</span>`;t.say='Find the word that goes with the picture';setBubs(shuffle([w[0],...others.map(o=>o[0])]))}
+    const extra=[];while(extra.length<4){const c=String.fromCharCode(65+ri(0,25));if(!t.word.includes(c)&&!extra.includes(c))extra.push(c)}
+    t.say=`Spell ${t.word.toLowerCase()}. ${t.word.split('').join(', ')}.`;setBubs(shuffle(t.word.split('').concat(t.word.split(''),extra)))}
+  else if(k==='word'){const pool=LWORDS.filter(w=>lvl>=2||w[0].length===3),w=rpick(pool),others=shuffle(pool.filter(o=>o!==w)).slice(0,lvl>=1?5:4);
+    t.ans=w[0];t.q=`Find the word for <span class="lemo">${w[1]}</span>`;t.say='Find the word that goes with the picture';setBubs(shuffle([w[0],w[0],...others.map(o=>o[0])]))}
   else{const name=rpick(Object.keys(LCOL));t.col=name;t.q=`Smash a <b class="lsw" style="background:${hex(LCOL[name][0])}"></b> ${name} car`;t.say=`Smash into a ${name} car!`;clearBubs();ensureTargets(name)}
   L.task=t;L.relocT=3;L.spawnT=6;showTask();lsay(t.say);popLearn()}
 function popLearn(){elL.classList.remove('side');clearTimeout(L.sideT);L.sideT=setTimeout(sideLearn,2000)}
@@ -1437,7 +1442,7 @@ function learnWin(x,y,z){sfx.trick();toast(rpick(['Great job!','You got it!','Su
   clearBubs();L.task=null;L.next=time+2.4;elL.hidden=true}
 function learnPick(b){const t=L.task;if(!t)return;
   if(t.k==='spell'){if(b.val===t.word[t.got]){t.got++;b.on=false;b.sp.visible=false;sparks(b.x,3,b.z,14,0xffd23f);sfx.coin();
-      if(t.got>=t.word.length){lsay(t.word.toLowerCase());learnWin(b.x,0,b.z)}else{lsay(t.word[t.got]);showTask()}return}}
+      if(t.got>=t.word.length){lsay(t.word.toLowerCase());learnWin(b.x,0,b.z)}else{if(!t.word.slice(t.got).includes(b.val))for(const o of lb)if(o.on&&o.val===b.val){o.on=false;o.sp.visible=false}lsay(t.word[t.got]);showTask()}return}}
   else if(b.val===t.ans){learnWin(b.x,0,b.z);return}
   b.cool=1.2;b.wob=.7;sfx.nope();lsay('Try again!')}
 function learnHit(c){const t=L.task;if(!save.learn||!t||t.k!=='color'||!c||c===P.car)return;if(LCOL[t.col].includes(c.col))learnWin(c.x,c.y,c.z)}
@@ -1445,14 +1450,20 @@ function setLearn(on){save.learn=!!on;saveDirty=true;persist();sfx.click();
   if(on){L.task=null;L.next=time+.8;lsayUnlock()}else{clearBubs();L.task=null;elL.hidden=true;try{speechSynthesis.cancel()}catch(_){}}
   learnBtns()}
 function learnBtns(){const on=!!save.learn;$('lstate').textContent=on?'on':'off';$('lplay').classList.toggle('on',on);$('bLearn').classList.toggle('on',on);$('glearn').classList.toggle('on',on)}
+// keep choices around the driver: far-away bubbles pop up again ahead, and the right answer is always close by
+function followBubs(px,pz){const fwd=lfwd(),need=lneed(),D=b=>Math.hypot(b.x-px,b.z-pz),on=lb.filter(b=>b.on);
+  let moved=0;for(const b of on.sort((a,c)=>D(c)-D(a)))if(D(b)>80&&moved<4&&moveBub(b,22,65,fwd))moved++;
+  let close=on.filter(b=>b.val===need&&D(b)<60).length;
+  while(close<2){const cand=on.filter(b=>D(b)>=60).sort((a,c)=>D(c)-D(a)),b=cand.find(o=>o.val===need)||cand[0]||on.filter(o=>o.val!==need).sort((a,c)=>D(c)-D(a))[0];
+    if(!b)break;if(b.val!==need){b.val=need;drawBub(b,need,LBCOL[b.ph%LBCOL.length])}if(!moveBub(b,18,48,fwd))break;close++}}
 function updateLearn(dt){
   if(!save.learn||!started)return;
   if(!L.task){if(time>L.next)newTask();return}
   const px=P.car?P.car.x:P.x,pz=P.car?P.car.z:P.z,py=P.car?P.car.y:P.y,rad=P.car?3.9:2.6;let near=false;
   for(const b of lb){if(!b.on)continue;b.cool-=dt;b.wob=Math.max(0,b.wob-dt);
-    const s=4.4*(1+Math.sin(b.wob*30)*b.wob*.25);b.sp.scale.set(s,s,1);b.sp.position.set(b.x,3.3+Math.sin(time*2.2+b.ph)*.35,b.z);
+    b.pop=Math.min(1,b.pop+dt*2.5);const pe=1+2.2*Math.pow(b.pop-1,3)+1.2*Math.pow(b.pop-1,2),s=4.4*pe*(1+Math.sin(b.wob*30)*b.wob*.25);b.sp.scale.set(s,s,1);b.sp.position.set(b.x,3.3+Math.sin(time*2.2+b.ph)*.35,b.z);
     const dx=px-b.x,dz=pz-b.z,d2=dx*dx+dz*dz;if(d2<130*130)near=true;if(d2<rad*rad&&py<7&&b.cool<=0)learnPick(b);if(!L.task)return}
-  L.relocT-=dt;if(L.relocT<=0){L.relocT=3;if(L.task.k!=='color'&&!near)placeBubs()}
+  L.relocT-=dt;if(L.relocT<=0){L.relocT=2;if(L.task.k!=='color')followBubs(px,pz)}
   if(L.task.k==='color'){L.spawnT-=dt;if(L.spawnT<=0){L.spawnT=6;if(!nearCol(L.task.col,120))ensureTargets(L.task.col)}}}
 $('lsay').addEventListener('pointerdown',e=>{e.preventDefault();if(L.task){lsay(L.task.say,true);popLearn()}});
 $('bLearn').addEventListener('pointerdown',e=>{e.preventDefault();setLearn(!save.learn)});
