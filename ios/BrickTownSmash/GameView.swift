@@ -16,6 +16,8 @@ struct GameView: UIViewRepresentable {
         config.userContentController.addUserScript(WKUserScript(
             source: "document.documentElement.style.webkitTextSizeAdjust='100%'",
             injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+        // The game sends "light", "medium" or "heavy" when the car bumps or smashes something.
+        config.userContentController.add(Buzz(), name: "buzz")
 
         let view = WKWebView(frame: .zero, configuration: config)
         view.navigationDelegate = context.coordinator
@@ -34,6 +36,21 @@ struct GameView: UIViewRepresentable {
     }
 
     func updateUIView(_ view: WKWebView, context: Context) {}
+
+    /// A little phone vibration for bumps and smashes. iPhones only; iPads have no vibration motor.
+    final class Buzz: NSObject, WKScriptMessageHandler {
+        private let kicks: [String: UIImpactFeedbackGenerator] = [
+            "light": UIImpactFeedbackGenerator(style: .light),
+            "medium": UIImpactFeedbackGenerator(style: .medium),
+            "heavy": UIImpactFeedbackGenerator(style: .heavy),
+        ]
+
+        func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+            guard let kind = message.body as? String, let kick = kicks[kind] else { return }
+            kick.impactOccurred()
+            kick.prepare()
+        }
+    }
 
     final class Coordinator: NSObject, WKNavigationDelegate {
         /// Only the game itself can load: no websites, no links out.

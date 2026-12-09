@@ -898,6 +898,8 @@ function noise(dur,vol,f0,f1){if(!AC)return;const t=AC.currentTime,s=AC.createBu
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+dur+.02)}
 const att=d=>clamp(1-d/90,0,1);let lastCrash=0,lastSmash=0,lastCoin=0;
 const LOUD=()=>save.low?.25:1;
+// Phone buzz for bumps and smashes. Only the iPhone app listens; on the website it does nothing.
+let lastBuzz=0;const buzz=k=>{const h=window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.buzz;if(!h||time-lastBuzz<.08)return;lastBuzz=time;try{h.postMessage(k)}catch(e){}};
 const sfx={
   pew(){if(save.low)return;tone('sawtooth',1500,200,.16,.22);tone('square',900,140,.12,.08)},
   crash(v,d){const a=att(d||0)*LOUD();if(a<=0||time-lastCrash<.08)return;lastCrash=time;noise(.28,clamp(v,.1,.7)*a,2600,250);tone('triangle',160,60,.2,.3*a)},
@@ -937,7 +939,7 @@ function explode(c){
   for(let i=0;i<26;i++)brick(c.x+rr(-1,1),c.y+rr(.5,1.5),c.z+rr(-1,1),c.vx*.4+rr(-10,10),rr(7,17),c.vz*.4+rr(-10,10),.45,.3,.45,rpick([c.col,c.col,0xffd23f,0xffffff,C.DK]),rr(2.5,4.5));
   for(const w of c.wheels){w.getWorldPosition(_v);rounds.spawn({x:_v.x,y:_v.y,z:_v.z,vx:rr(-9,9)+c.vx*.5,vy:rr(8,15),vz:rr(-9,9)+c.vz*.5,sx:c.t.wr,sy:.5,sz:c.t.wr,col:C.DK,life:rr(3.5,5),g:28,grow:0,rz:PI/2,wx:rr(-8,8),wy:rr(-8,8),wz:rr(-8,8)})}
   puff(c.x,c.y+1,c.z,0x555b66,7);puff(c.x,c.y+1,c.z,0xff8c1a,4);
-  flash(c.x,c.y+1.2,c.z,c.t.L*1.6);sfx.boom(d);if(d<60)shake=Math.max(shake,mine?.9:.6*(1-d/60)+.15);
+  flash(c.x,c.y+1.2,c.z,c.t.L*1.6);sfx.boom(d);if(mine||d<25)buzz('heavy');if(d<60)shake=Math.max(shake,mine?.9:.6*(1-d/60)+.15);
   removeCar(c);
   if(mine){P.car=null;P.x=c.x;P.z=c.z;P.y=c.y+1;P.vy=15;P.face=c.heading;P.g.visible=true;P.ground=false;hudDirty=true;toast('Kaboom! Find a new ride');}
   else{smashCount++;hudDirty=true;dropCoins(c.x,c.y,c.z,6);toast(rpick(['Obliterated!','Smashed to bits!','Ka-boom!','Brick blast!','Crunch!']))}
@@ -947,7 +949,7 @@ function smashProp(p,vx,vz,mine){p.alive=false;p.mesh.visible=false;p.respawn=ti
   if(mine){if(coins.length<420&&Math.random()<.6)dropCoins(p.x,0,p.z,p.type==='crates'?3:1)}}
 function wallHit(c,imp){if(imp<6||c.hitCd>0)return;c.hitCd=.25;const d=dist2P(c.x,c.z),sh=Math.sin(c.heading),ch=Math.cos(c.heading);
   sfx.crash(imp/30,d);sparks(c.x+sh*c.t.L/2,c.y+.8,c.z+ch*c.t.L/2,6);
-  if(c===P.car){shake=Math.max(shake,imp*.022);if(imp>13)damage(c,(imp-13)*2.6)}}
+  if(c===P.car){buzz(imp>13?'medium':'light');shake=Math.max(shake,imp*.022);if(imp>13)damage(c,(imp-13)*2.6)}}
 function carCar(){
   for(let i=0;i<cars.length;i++){const a=cars[i];for(let j=i+1;j<cars.length;j++){const b=cars[j];
     const dx=a.x-b.x,dz=a.z-b.z,lim=(a.t.L+b.t.L)/2+1.5;if(dx*dx+dz*dz>lim*lim||Math.abs(a.y-b.y)>1.7)continue;
@@ -960,7 +962,7 @@ function carCar(){
       const rel=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;
       if(rel<0){const jm=-(1.45)*rel/(1/ma+1/mb);a.vx+=nx*jm/ma;a.vz+=nz*jm/ma;b.vx-=nx*jm/mb;b.vz-=nz*jm/mb;if(-rel>hit){hit=-rel;hx=(a.x+b.x)/2;hz=(a.z+b.z)/2}}}
     if(hit>5&&a.hitCd<=0&&b.hitCd<=0){a.hitCd=b.hitCd=.2;const pl=a===P.car||b===P.car,d=dist2P(hx,hz);if(pl)learnHit(a===P.car?b:a);
-      sfx.crash(hit/26,d);sparks(hx,1,hz,pl?10:4);if(pl)shake=Math.max(shake,hit*.025);
+      sfx.crash(hit/26,d);sparks(hx,1,hz,pl?10:4);if(pl){shake=Math.max(shake,hit*.025);buzz(hit>15?'heavy':'medium')}
       const base=Math.max(0,hit-6)*7*(pl?1:.2);
       let da=base*clamp(b.t.mass/a.t.mass,.4,2.6),db=base*clamp(a.t.mass/b.t.mass,.4,2.6);
       if(a===P.car)da*=.28;if(b===P.car)db*=.28;
@@ -968,7 +970,7 @@ function carCar(){
       if(a.dead){i--;break}}}}}
 function carProps(c){const sp=Math.hypot(c.vx,c.vz);if(sp<1.5)return;const sh=Math.sin(c.heading),ch=Math.cos(c.heading);
   for(let i=0;i<props.length;i++){const p=props[i];if(!p.alive)continue;const dx=p.x-c.x,dz=p.z-c.z;if(dx>8||dx<-8||dz>8||dz<-8||c.y>p.h)continue;
-    for(const o of c.offs){const ex=p.x-(c.x+sh*o),ez=p.z-(c.z+ch*o),rs=c.r+p.r;if(ex*ex+ez*ez<rs*rs){smashProp(p,c.vx,c.vz,c===P.car);c.vx*=.95;c.vz*=.95;if(c===P.car)shake=Math.max(shake,.12);break}}}}
+    for(const o of c.offs){const ex=p.x-(c.x+sh*o),ez=p.z-(c.z+ch*o),rs=c.r+p.r;if(ex*ex+ez*ez<rs*rs){smashProp(p,c.vx,c.vz,c===P.car);c.vx*=.95;c.vz*=.95;if(c===P.car){shake=Math.max(shake,.12);buzz('light')}break}}}}
 
 function enterCar(c){P.car=c;c.ai=false;c.parked=false;c.used=true;c.wps.length=0;P.g.visible=false;sfx.enter();hudDirty=true;camOff=0;
   if(c.t.siren&&!isTouch)showHint(padSeen?'Press the view button for the siren':'Press H for the siren',4)}
