@@ -1556,8 +1556,9 @@ barns.slice().sort(()=>Math.random()-.5).slice(0,5).forEach(fillBarn);
 // Must match the privacy policy at 2brothersgames.com/privacy.html: no names, birthdays, emails, photos,
 // voice, location, device or advertising identifiers, profiles or behavioural data. Nothing is stored on the
 // device for stats, there is no user or device ID, and nothing is sent offline or until STATS.endpoint is set.
-// Sends Plausible-style events: {name, url, domain, props}.
-const STATS={endpoint:'',domain:'bricktownsmash.com',max:60};
+// Sends Plausible-style events: {name, url, domain, props} to a Cloudflare relay (worker bts-stats in the Cloudflare
+// account) that forwards them to Plausible with a fixed IP, so Plausible never sees the player's IP or location.
+const STATS={endpoint:'https://bts-stats.erinmkunz.workers.dev/',domain:'bricktownsmash.com',max:60};
 const ST={n:0,log:[],once:new Set(),areas:new Set(),smash:0,zaps:0,wins:0,errs:0,t0:0};
 const stPlat=(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.buzz)?'app':'web';
 const stDev=/iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'iPad':/iPhone|iPod/.test(navigator.userAgent)?'iPhone':/Macintosh/.test(navigator.userAgent)?'Mac':'Other';
