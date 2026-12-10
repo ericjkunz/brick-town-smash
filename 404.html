@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brick Town Smash is coming to iPad and iPhone</title>
+<meta http-equiv="refresh" content="2; url=https://2brothersgames.com/">
+<link rel="canonical" href="https://2brothersgames.com/">
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #8fd3ff; color: #1b2a4a;
+         font: 700 20px/1.4 ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
+  a { color: #d6336c; }
+</style>
+<script>
+  // The browser version has closed. Remove its saved offline copy so it stops opening the old game.
+  if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
+  if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(() => {});
+  setTimeout(() => location.replace('https://2brothersgames.com/'), 1500);
+</script>
+</head>
+<body>
+  <p>Brick Town Smash is moving to the App Store for iPad and iPhone.<br><a href="https://2brothersgames.com/">Find out more</a></p>
+</body>
+</html>
