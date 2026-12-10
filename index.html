@@ -859,7 +859,7 @@ const boxMat=new T.MeshLambertMaterial({color:0xffffff,emissive:0x222222}),beamM
     const beam=new T.Mesh(cg,beamMat);beam.position.set(bx,32,bz);scene.add(beam);
     mystery.push({x:bx,z:bz,g,beam,on:true,t:0})}
 }
-function prize(m,swap){
+function prize(m,swap){statOnce('Mystery box');
   m.on=false;m.g.visible=false;m.beam.visible=false;m.t=time+18;
   const types=BASE.concat(save.own);let type;do{type=rpick(types)}while(P.car&&type===P.car.type);
   const col=CT[type].special?SPCOL[type]:new T.Color().setHSL(Math.random(),.82,.55).getHex();let c;
@@ -933,7 +933,7 @@ function endTrick(c){const k=c.trick;c.trick=null;if(c!==P.car||c.dead)return;
     toast(nm);sfx.trick();dropCoins(c.x,c.y,c.z,k.n*3);
     for(let i=0;i<30;i++)brick(c.x,c.y+1,c.z,rr(-8,8),rr(6,14),rr(-8,8),.25,.25,.25,_c.setHSL(Math.random(),.9,.6).getHex(),rr(1,2))}}
 function damage(c,d){if(c.dead)return;c.hp-=d;if(c===P.car)hudDirty=true;if(c.hp<=0)explode(c)}
-function explode(c){
+function explode(c){ST.smash++;
   const d=dist2P(c.x,c.z),mine=c===P.car;
   burstParts(c.def.P,c.x,c.y,c.z,c.heading,c.vx*.5,c.vz*.5,11);
   for(let i=0;i<26;i++)brick(c.x+rr(-1,1),c.y+rr(.5,1.5),c.z+rr(-1,1),c.vx*.4+rr(-10,10),rr(7,17),c.vz*.4+rr(-10,10),.45,.3,.45,rpick([c.col,c.col,0xffd23f,0xffffff,C.DK]),rr(2.5,4.5));
@@ -972,7 +972,7 @@ function carProps(c){const sp=Math.hypot(c.vx,c.vz);if(sp<1.5)return;const sh=Ma
   for(let i=0;i<props.length;i++){const p=props[i];if(!p.alive)continue;const dx=p.x-c.x,dz=p.z-c.z;if(dx>8||dx<-8||dz>8||dz<-8||c.y>p.h)continue;
     for(const o of c.offs){const ex=p.x-(c.x+sh*o),ez=p.z-(c.z+ch*o),rs=c.r+p.r;if(ex*ex+ez*ez<rs*rs){smashProp(p,c.vx,c.vz,c===P.car);c.vx*=.95;c.vz*=.95;if(c===P.car){shake=Math.max(shake,.12);buzz('light')}break}}}}
 
-function enterCar(c){P.car=c;c.ai=false;c.parked=false;c.used=true;c.wps.length=0;P.g.visible=false;sfx.enter();hudDirty=true;camOff=0;
+function enterCar(c){statOnce('Drive',{car:c.type});P.car=c;c.ai=false;c.parked=false;c.used=true;c.wps.length=0;P.g.visible=false;sfx.enter();hudDirty=true;camOff=0;
   if(c.t.siren&&!isTouch)showHint(padSeen?'Press the view button for the siren':'Press H for the siren',4)}
 function exitCar(){const c=P.car,sh=Math.sin(c.heading),ch=Math.cos(c.heading),w=c.t.W/2+1.3;
   const cand=[[ch*w,-sh*w],[-ch*w,sh*w],[-sh*(c.t.L/2+1.2),-ch*(c.t.L/2+1.2)],[sh*(c.t.L/2+1.2),ch*(c.t.L/2+1.2)]];
@@ -1039,7 +1039,7 @@ function addMon(kind,reg,pal){const k=CRK[kind],mat=new T.MeshLambertMaterial({v
  ['crab','trop',[0xff5a4a,0xff9a8a,0]],['crab','trop',[0xff8c1a,0xffc27a,0]],['crab','trop',[0xff6fb0,0xffb4d6,0]],['blob','trop',[0xffd23f,0xfff0a0,0x2ec4b6]]].forEach(a=>addMon(...a));
 function monSpot(m,minD){const cand=crSpots.filter(s=>s.reg===m.reg&&dist2P(s.x,s.z)>minD&&!mons.some(o=>o!==m&&o.on&&Math.abs(o.hx-s.x)<6&&Math.abs(o.hz-s.z)<6));return cand.length?rpick(cand):null}
 function placeMon(m,s){m.x=m.hx=m.tx=s.x;m.z=m.hz=m.tz=s.z;m.y=0;m.vy=7;m.hp=m.maxhp;m.on=true;m.g.visible=true;m.g.position.set(m.x,0,m.z);m.g.rotation.set(0,m.face,0);m.kx=m.kz=0;puff(m.x,1,m.z,0xffffff,5)}
-function zap(m){if(!m.on)return;m.hp--;m.flash=.45;m.stun=.7;sfx.giggle(dist2P(m.x,m.z));sparks(m.x,m.y+m.h*.6,m.z,8,rpick([0xffd23f,0xff8fc7,0x7fd8ff]));if(m.hp<=0)poofMon(m)}
+function zap(m){if(!m.on)return;ST.zaps++;m.hp--;m.flash=.45;m.stun=.7;sfx.giggle(dist2P(m.x,m.z));sparks(m.x,m.y+m.h*.6,m.z,8,rpick([0xffd23f,0xff8fc7,0x7fd8ff]));if(m.hp<=0)poofMon(m)}
 function poofMon(m){m.on=false;m.g.visible=false;m.t=time+rr(20,32);
   for(let i=0;i<40;i++)brick(m.x+rr(-1,1),m.y+rr(.5,m.h),m.z+rr(-1,1),rr(-8,8),rr(5,14),rr(-8,8),.3,.3,.3,_c.setHSL(Math.random(),.9,.62).getHex(),rr(1.2,2.4));
   puff(m.x,m.y+1,m.z,0xffffff,8);flash(m.x,m.y+m.h*.5,m.z,4);sfx.poof();dropCoins(m.x,m.y,m.z,6);smashCount++;hudDirty=true;
@@ -1073,7 +1073,7 @@ function updateMons(dt){
 /* ---------- barn finds: hidden barns hold special cars, and new ones fill up over time ---------- */
 let barnT=40;
 function fillBarn(b){b.full=true;b.door.visible=true;b.star.visible=true}
-function openBarn(bn){bn.full=false;bn.door.visible=false;bn.star.visible=false;bn.emptyT=time;
+function openBarn(bn){statOnce('Barn');bn.full=false;bn.door.visible=false;bn.star.visible=false;bn.emptyT=time;
   const fx=bn.x+bn.s*6.5,fz=bn.z+bn.c*6.5;
   for(let i=0;i<40;i++)brick(fx+rr(-2,2),rr(.5,4),fz+rr(-2,2),bn.s*rr(4,12)+rr(-5,5),rr(5,14),bn.c*rr(4,12)+rr(-5,5),.3,.3,.3,rpick([0xd94a3a,0xffffff,0xffd23f,0xe8c36a]),rr(1.5,3));
   const locked=SPECIALS.filter(t=>!save.own.includes(t)),isNew=locked.length>0,type=isNew?rpick(locked):rpick(SPECIALS);
@@ -1275,7 +1275,7 @@ function gMove(dr,di){if(dr){gf.row=clamp(gf.row+dr,0,3);gf.i=gf.row===1?ALLCARS
   else gf.i=clamp(gf.i+di,0,rowEls(gf.row).length-1);menuFocus()}
 function gPress(){const el=rowEls(gf.row)[gf.i];if(el)el.click()}
 let gpPrev={a:true,b:true,dir:''},gRep=0;
-function openGarage(){if(garageOpen||setOpen||timesUp||!started)return;garageOpen=true;if(!elGC.children.length)buildGarage();
+function openGarage(){if(garageOpen||setOpen||timesUp||!started)return;statOnce('Garage');garageOpen=true;if(!elGC.children.length)buildGarage();
   gs={car:owns(save.car)?save.car:'sedan',col:ownCol(save.col)?save.col:0xe23b3b};gf={row:1,i:ALLCARS.indexOf(gs.car)};gpPrev={a:true,b:true,dir:''};
   plateOpen=false;$('gcard').hidden=false;$('pcard').hidden=true;elG.hidden=false;silence();sfx.click();drawPlate();refreshGarage()}
 function resumeAfterMenu(){last=performance.now();padA=padY=padSt=padSv=true;for(const k in keys)keys[k]=false;tb.gas=tb.brake=tb.fire=false;
@@ -1314,7 +1314,7 @@ function newGate(){const a=3+Math.floor(Math.random()*7),b=3+Math.floor(Math.ran
   const opts=new Set([gateAns]);while(opts.size<4){const v=gateAns+Math.floor(Math.random()*9)-4;if(v>0)opts.add(v)}
   elSA.innerHTML='';[...opts].sort(()=>Math.random()-.5).forEach(v=>{const b=document.createElement('button');b.type='button';b.className='sbtn';b.textContent=v;
     b.addEventListener('click',()=>{if(v===gateAns){gateOk=true;sNav=0;sfx.click();showSet()}else{nope(b);setTimeout(()=>{if(!gateOk){newGate();menuFocus()}},380)}});elSA.appendChild(b)})}
-function openSettings(){if(setOpen)return;if(garageOpen){garageOpen=false;elG.hidden=true}
+function openSettings(){statOnce('Grown-up settings');if(setOpen)return;if(garageOpen){garageOpen=false;elG.hidden=true}
   setOpen=true;gateOk=false;timerChanged=false;sNav=0;gpPrev={a:true,b:true,dir:''};elS.hidden=false;elTU.hidden=true;newGate();showSet();silence()}
 function showSet(){elSG.hidden=gateOk;elSB.hidden=!gateOk;
   const tg=$('sTimer'),lw=$('sLow');tg.textContent=save.timerOn?'On':'Off';tg.classList.toggle('on',save.timerOn);
@@ -1439,7 +1439,7 @@ function nearCol(name,d){const px=P.car?P.car.x:P.x,pz=P.car?P.car.z:P.z;return 
 function ensureTargets(name){const have=nearCol(name,90),used=[];
   for(let n=have;n<2;n++){const s=lspot(25,65,used);if(!s)break;used.push(s);const side=Math.random()<.5?-1:1,ox=Math.cos(s.h)*5.5*side,oz=-Math.sin(s.h)*5.5*side;
     const c=makeCar(rpick(['sedan','sedan','pickup','sports']),LCOL[name][0],s.x+ox,s.z+oz,s.h);c.learn=true;c.used=true;puff(c.x,1,c.z,0xffffff,4)}}
-function learnWin(x,y,z){sfx.trick();toast(rpick(['Great job!','You got it!','Super!','Well done!','Yay!']));lsay(rpick(['Great job!','You got it!','Super!','Well done!']));
+function learnWin(x,y,z){ST.wins++;sfx.trick();toast(rpick(['Great job!','You got it!','Super!','Well done!','Yay!']));lsay(rpick(['Great job!','You got it!','Super!','Well done!']));
   for(let i=0;i<40;i++)brick(x,y+1.5,z,rr(-9,9),rr(7,15),rr(-9,9),.3,.3,.3,_c.setHSL(Math.random(),.9,.6).getHex(),rr(1.2,2.4));
   dropCoins(x,y,z,5);save.learnStars=(save.learnStars|0)+1;if(save.learnStars%4===0&&(save.learnLvl|0)<3)save.learnLvl=(save.learnLvl|0)+1;saveDirty=true;hudDirty=true;
   clearBubs();L.task=null;L.next=time+2.4;elL.hidden=true}
@@ -1449,7 +1449,7 @@ function learnPick(b){const t=L.task;if(!t)return;
   else if(b.val===t.ans){learnWin(b.x,0,b.z);return}
   b.cool=1.2;b.wob=.7;sfx.nope();lsay('Try again!')}
 function learnHit(c){const t=L.task;if(!save.learn||!t||t.k!=='color'||!c||c===P.car)return;if(LCOL[t.col].includes(c.col))learnWin(c.x,c.y,c.z)}
-function setLearn(on){save.learn=!!on;saveDirty=true;persist();sfx.click();
+function setLearn(on){statOnce('Learn and play',{on:on?'on':'off'});save.learn=!!on;saveDirty=true;persist();sfx.click();
   if(on){L.task=null;L.next=time+.8;lsayUnlock()}else{clearBubs();L.task=null;elL.hidden=true;try{speechSynthesis.cancel()}catch(_){}}
   learnBtns()}
 function learnBtns(){const on=!!save.learn;$('lstate').textContent=on?'on':'off';$('lplay').classList.toggle('on',on);$('bLearn').classList.toggle('on',on);$('glearn').classList.toggle('on',on)}
@@ -1552,14 +1552,39 @@ spawnParked(0,'monster',stuntSlots[0]);spawnParked(0,'sports',stuntSlots[1]);spa
 for(let i=0;i<PARK_N-3;i++)spawnParked(0);
 for(let i=0;i<AI_N;i++)spawnAI(25);
 barns.slice().sort(()=>Math.random()-.5).slice(0,5).forEach(fillBarn);
-function startGame(){if(started||setOpen)return;started=true;initAudio();$('start').hidden=true;$('bGarage').hidden=false;$('bLearn').hidden=false;if(save.learn){L.next=time+1.5;lsayUnlock()}
+// ---- anonymous gameplay stats ----
+// Must match the privacy policy at 2brothersgames.com/privacy.html: no names, birthdays, emails, photos,
+// voice, location, device or advertising identifiers, profiles or behavioural data. Nothing is stored on the
+// device for stats, there is no user or device ID, and nothing is sent offline or until STATS.endpoint is set.
+// Sends Plausible-style events: {name, url, domain, props}.
+const STATS={endpoint:'',domain:'bricktownsmash.com',max:60};
+const ST={n:0,log:[],once:new Set(),areas:new Set(),smash:0,zaps:0,wins:0,errs:0,t0:0};
+const stPlat=(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.buzz)?'app':'web';
+const stDev=/iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'iPad':/iPhone|iPod/.test(navigator.userAgent)?'iPhone':/Macintosh/.test(navigator.userAgent)?'Mac':'Other';
+function stat(name,props){try{if(ST.n>=STATS.max)return;ST.n++;
+  const e={name,url:'https://'+STATS.domain+'/'+stPlat,domain:STATS.domain,props:Object.assign({device:stDev},props||{})};
+  ST.log.push(e);if(ST.log.length>80)ST.log.shift();
+  if(!STATS.endpoint||navigator.onLine===false)return;
+  fetch(STATS.endpoint,{method:'POST',mode:'no-cors',keepalive:true,credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain'},body:JSON.stringify(e)}).catch(()=>{})}catch(_){}}
+function statOnce(name,props){const k=name+':'+JSON.stringify(props||{});if(ST.once.has(k))return;ST.once.add(k);stat(name,props)}
+const stBucket=(v,cuts)=>{for(const c of cuts)if(v<c)return'<'+c;return cuts[cuts.length-1]+'+'};
+function stArea(){if(!started)return;const x=P.car?P.car.x:P.x,z=P.car?P.car.z:P.z;let a;
+  if(z>250)a='snow';else if(z<-250)a='tropical';else{const bi=Math.floor(x/S+3),bj=Math.floor(z/S+3);
+    a=(bi>=0&&bi<6&&bj>=0&&bj<6)?{D:'downtown',H:'houses',P:'park',L:'parking lot',S:'stunt park'}[MAP[bj][bi]]:'outskirts'}
+  if(!ST.areas.has(a)){ST.areas.add(a);stat('Area',{area:a})}}
+setInterval(stArea,3000);
+function stSummary(){if(!started)return;const m=(time-ST.t0)/60;if(m<.1)return;ST.t0=time;
+  stat('Session',{minutes:stBucket(m,[1,5,10,20,40]),smashes:stBucket(ST.smash,[1,10,50,200]),zaps:stBucket(ST.zaps,[1,10,50]),learn_wins:stBucket(ST.wins,[1,5,20])});ST.smash=ST.zaps=ST.wins=0}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stSummary()});
+window.addEventListener('error',e=>{if(ST.errs++>=3)return;stat('Error',{msg:String(e.message||'').slice(0,80),line:String(e.lineno||0)})});
+function startGame(){if(started||setOpen)return;started=true;ST.t0=time;stat('Play',{learn:save.learn?'on':'off'});if(P.car)statOnce('Drive',{car:P.car.type});initAudio();$('start').hidden=true;$('bGarage').hidden=false;$('bLearn').hidden=false;if(save.learn){L.next=time+1.5;lsayUnlock()}
   if(save.timerOn&&save.timerUsed>=save.timerMin*60)showTimesUp();camYaw=P.car?P.car.heading:camYaw;camPitch=.34;hudDirty=true;
   if(!isTouch&&!padSeen)showHint('Arrows drive · space pew · E in and out · shift run · Q jump',6);
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(_){}}
 $('go').addEventListener('click',startGame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persist();if(AC){if(document.hidden)AC.suspend();else if(started)AC.resume()}});
 window.addEventListener('pointerdown',()=>{if(started&&AC&&AC.state!=='running')AC.resume()});
-window.__game={P,cars,props,coins,inp,get started(){return started},startGame,explode,groundH,step:update,mystery,mons,barns,save,CT,giveCar,openGarage,openSettings,closeSettings,openBarn,zap,ramps,setLearn,L,lb,learnHit,newTask,
+window.__game={ST,STATS,stSummary,stArea,P,cars,props,coins,inp,get started(){return started},startGame,explode,groundH,step:update,mystery,mons,barns,save,CT,giveCar,openGarage,openSettings,closeSettings,openBarn,zap,ramps,setLearn,L,lb,learnHit,newTask,
   get coinCount(){return coinCount},set coinCount(v){coinCount=v},get timesUp(){return timesUp},get garageOpen(){return garageOpen},get setOpen(){return setOpen}};
 requestAnimationFrame(frame);
 if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
