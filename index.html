@@ -224,8 +224,9 @@ h1 span{color:var(--brick-red)}
       <div class="srow"><span>Play timer</span><button id="sTimer" class="tog" type="button">Off</button></div>
       <div class="srow" id="sTimeRow"><span>Minutes</span><div class="step"><button id="sMinus" class="sbtn" type="button" aria-label="Less time">−</button><b id="sMin">30</b><button id="sPlus" class="sbtn" type="button" aria-label="More time">+</button></div></div>
       <div class="mtext small" id="sLeft"></div>
+      <div class="srow"><span>Music</span><button id="sMusic" class="tog" type="button">On</button></div>
       <div class="srow"><span>Low sound mode</span><button id="sLow" class="tog" type="button">Off</button></div>
-      <div class="mtext small">Turns off sirens, the laser, horns, engine hum and roars, and softens crashes. Good for restaurants and planes.</div>
+      <div class="mtext small">Turns off music, sirens, the laser, horns, engine hum and roars, and softens crashes. Good for restaurants and planes.</div>
       <div class="mtext small" id="sHome">Tip: open this page in Safari, tap Share, then Add to Home Screen. It then opens like an app and works without the internet.</div>
       <button id="sDone" class="sbtn wide" type="button" style="align-self:center;background:var(--brick-green)">Done</button>
     </div>
@@ -309,7 +310,7 @@ const lighten=(c,k)=>new T.Color(c).lerp(new T.Color(0xffffff),k).getHex();
 
 /* ---------- saved progress (coins, unlocks, settings; stays on this device) ---------- */
 const SAVE_K='bts-save-v1';
-const save={coins:0,own:[],cols:[],car:'sedan',col:0xe23b3b,plate:['B','E','N'],finds:0,learn:false,learnLvl:0,learnStars:0,low:false,timerOn:false,timerMin:30,timerUsed:0};
+const save={coins:0,own:[],cols:[],car:'sedan',col:0xe23b3b,plate:['B','E','N'],finds:0,learn:false,learnLvl:0,learnStars:0,low:false,music:true,timerOn:false,timerMin:30,timerUsed:0};
 try{const sv=JSON.parse(localStorage.getItem(SAVE_K)||'null');if(sv&&typeof sv==='object')Object.assign(save,sv)}catch(_){}
 let saveDirty=false,saveT=0;
 function persist(){try{localStorage.setItem(SAVE_K,JSON.stringify(save))}catch(_){}}
@@ -896,6 +897,32 @@ function tone(type,f0,f1,dur,vol,delay){if(!AC)return;const t=AC.currentTime+(de
 function noise(dur,vol,f0,f1){if(!AC)return;const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;s.loop=true;
   f.type='lowpass';f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+dur+.02)}
+/* ---------- background music: a short cheerful tune, made in code ---------- */
+// Plays while driving. Grown-up settings can switch it off (save.music); low sound mode, the grown-up
+// settings and the times-up screen keep it silent, and it dips while learn and play is speaking.
+const MUS={bpm:116,step:0,next:0,gain:null,lvl:-1};
+const MCH=[[60,64,67],[67,71,74],[69,72,76],[65,69,72],[60,64,67],[65,69,72],[67,71,74],[60,64,67]];
+const MBASS=[48,43,45,41,48,41,43,48];
+const MMEL=[[72,0,76,79,76,0,74,72],[74,0,71,74,79,0,77,74],[76,0,72,76,81,79,76,0],[77,76,74,72,74,0,0,0],
+  [79,0,76,72,76,79,84,0],[81,0,77,72,77,81,79,77],[79,77,76,74,71,74,79,0],[76,74,72,0,72,0,0,0]];
+function mnote(type,m,t,dur,vol){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=440*Math.pow(2,(m-69)/12);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  o.connect(g);g.connect(MUS.gain);o.start(t);o.stop(t+dur+.03)}
+function mtick(t){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;f.type='highpass';f.frequency.value=7000;
+  g.gain.setValueAtTime(.025,t);g.gain.exponentialRampToValueAtTime(.0008,t+.05);s.connect(f);f.connect(g);g.connect(MUS.gain);s.start(t);s.stop(t+.06)}
+function musicTick(){if(!AC||!master||AC.state!=='running')return;
+  if(!MUS.gain){MUS.gain=AC.createGain();MUS.gain.gain.value=0;MUS.gain.connect(master)}
+  const t=AC.currentTime,want=started&&save.music&&!save.low&&!timesUp&&!setOpen;
+  const lvl=want?(('speechSynthesis' in window&&speechSynthesis.speaking)?.15:.45):0;
+  if(lvl!==MUS.lvl){MUS.gain.gain.setTargetAtTime(lvl,t,.3);MUS.lvl=lvl}
+  if(!want){MUS.step=0;MUS.next=0;return}
+  const e=60/MUS.bpm/2;if(MUS.next<t)MUS.next=t+.1;
+  while(MUS.next<t+.4){const st=MUS.step,bar=(st>>3)%8,i=st&7,alt=(st>>6)&1,n=MMEL[bar][i],tt=MUS.next;
+    if(n)alt?mnote('sine',n+12,tt,.35,.07):mnote('triangle',n,tt,.22,.1);
+    if(i===0||i===4)mnote('triangle',MBASS[bar]+(i===4?7:0),tt,.32,.16);
+    if(i===2||i===6)for(const c of MCH[bar])mnote('square',c,tt,.09,.012);
+    if(i&1)mtick(tt);
+    MUS.next+=e;MUS.step++}}
 const att=d=>clamp(1-d/90,0,1);let lastCrash=0,lastSmash=0,lastCoin=0;
 const LOUD=()=>save.low?.25:1;
 // Phone buzz for bumps and smashes. Only the iPhone app listens; on the website it does nothing.
@@ -1320,6 +1347,7 @@ function showSet(){elSG.hidden=gateOk;elSB.hidden=!gateOk;
   const tg=$('sTimer'),lw=$('sLow');tg.textContent=save.timerOn?'On':'Off';tg.classList.toggle('on',save.timerOn);
   $('sMin').textContent=save.timerMin;$('sTimeRow').classList.toggle('dim',!save.timerOn);
   lw.textContent=save.low?'On':'Off';lw.classList.toggle('on',save.low);
+  const mu=$('sMusic');mu.textContent=save.music?'On':'Off';mu.classList.toggle('on',save.music);
   const left=Math.max(0,save.timerMin*60-save.timerUsed);
   $('sLeft').textContent=!save.timerOn?'':(timerChanged||timesUp)?'The timer starts again when you tap Done':'Time left: '+Math.ceil(left/60)+' min';
   menuFocus()}
@@ -1335,6 +1363,7 @@ $('sTimer').addEventListener('click',()=>{save.timerOn=!save.timerOn;timerChange
 $('sMinus').addEventListener('click',()=>{save.timerMin=Math.max(5,save.timerMin-5);timerChanged=true;sfx.click();showSet()});
 $('sPlus').addEventListener('click',()=>{save.timerMin=Math.min(120,save.timerMin+5);timerChanged=true;sfx.click();showSet()});
 $('sLow').addEventListener('click',()=>{save.low=!save.low;sfx.click();showSet()});
+$('sMusic').addEventListener('click',()=>{save.music=!save.music;sfx.click();showSet()});
 $('tuMore').addEventListener('click',()=>openSettings());
 for(const el of[elG,elS,elTU])el.addEventListener('click',()=>{const a=document.activeElement;if(a&&a.blur)a.blur()},true);
 $('bGarage').addEventListener('pointerdown',e=>{e.preventDefault();openGarage()});
@@ -1543,6 +1572,7 @@ function update(dt){
 }
 let last=performance.now();
 function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now;if(dt>.05)dt=.05;if(dt<=0)return;
+  musicTick();
   if(garageOpen||setOpen||timesUp){padMenu(dt);renderer.render(scene,camera);return}
   update(dt);renderer.render(scene,camera)}
 
@@ -1585,7 +1615,7 @@ function startGame(){if(started||setOpen)return;started=true;ST.t0=time;stat('Pl
 $('go').addEventListener('click',startGame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persist();if(AC){if(document.hidden)AC.suspend();else if(started)AC.resume()}});
 window.addEventListener('pointerdown',()=>{if(started&&AC&&AC.state!=='running')AC.resume()});
-window.__game={ST,STATS,stSummary,stArea,P,cars,props,coins,inp,get started(){return started},startGame,explode,groundH,step:update,mystery,mons,barns,save,CT,giveCar,openGarage,openSettings,closeSettings,openBarn,zap,ramps,setLearn,L,lb,learnHit,newTask,
+window.__game={MUS,ST,STATS,stSummary,stArea,P,cars,props,coins,inp,get started(){return started},startGame,explode,groundH,step:update,mystery,mons,barns,save,CT,giveCar,openGarage,openSettings,closeSettings,openBarn,zap,ramps,setLearn,L,lb,learnHit,newTask,
   get coinCount(){return coinCount},set coinCount(v){coinCount=v},get timesUp(){return timesUp},get garageOpen(){return garageOpen},get setOpen(){return setOpen}};
 requestAnimationFrame(frame);
 if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
