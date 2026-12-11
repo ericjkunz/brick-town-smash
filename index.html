@@ -913,7 +913,7 @@ function mtick(t){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC
 function musicTick(){if(!AC||!master||AC.state!=='running')return;
   if(!MUS.gain){MUS.gain=AC.createGain();MUS.gain.gain.value=0;MUS.gain.connect(master)}
   const t=AC.currentTime,want=started&&save.music&&!save.low&&!timesUp&&!setOpen;
-  const lvl=want?(('speechSynthesis' in window&&speechSynthesis.speaking)?.15:.45):0;
+  const lvl=want?(('speechSynthesis' in window&&speechSynthesis.speaking)?.22:.7):0;
   if(lvl!==MUS.lvl){MUS.gain.gain.setTargetAtTime(lvl,t,.3);MUS.lvl=lvl}
   if(!want){MUS.step=0;MUS.next=0;return}
   const e=60/MUS.bpm/2;if(MUS.next<t)MUS.next=t+.1;
