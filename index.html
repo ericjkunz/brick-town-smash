@@ -984,7 +984,7 @@ for(let i=0;i<5;i++){const m=new T.Mesh(new T.IcosahedronGeometry(1,1),new T.Mes
 function flash(x,y,z,s){const f=flashes.reduce((a,b)=>a.t<b.t?a:b);f.t=.35;f.s=s;f.m.position.set(x,y,z);f.m.visible=true}
 
 /* ---------- coins ---------- */
-const COINMAX=coins.length+190;
+const COINMAX=coins.length+260;
 const coinGeo=new T.CylinderGeometry(.62,.62,.16,12);coinGeo.rotateX(PI/2);
 const coinMesh=new T.InstancedMesh(coinGeo,new T.MeshLambertMaterial({color:0xffc928,emissive:0x8a5a00}),COINMAX);
 coinMesh.instanceMatrix.setUsage(T.DynamicDrawUsage);coinMesh.frustumCulled=false;coinMesh.castShadow=true;scene.add(coinMesh);
@@ -997,7 +997,7 @@ function updateCoins(dt){
     if(!c.fixed){c.life-=dt;if(c.life<=0){c.taken=true;continue}
       c.vy-=28*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.z+=c.vz*dt;const fl=1+groundH(c.x,c.z);if(c.y<fl){c.y=fl;c.vy=c.vy<-3?-c.vy*.45:0;c.vx*=.8;c.vz*=.8}}
     const dx=px-c.x,dz=pz-c.z,dy=py-c.y,d2=dx*dx+dz*dz+dy*dy;
-    if(started&&d2<49&&(c.fixed||c.life<13.4)){const d=Math.sqrt(d2);if(d<rad){c.taken=true;c.respawn=time+30;c.y=c.by;coinCount++;hudDirty=true;sfx.coin();continue}
+    if(started&&d2<49&&(c.fixed||c.life<13.4)){const d=Math.sqrt(d2);if(d<rad){c.taken=true;c.respawn=time+20;c.y=c.by;coinCount++;hudDirty=true;sfx.coin();continue}
       const k=Math.min(1,dt*(c.fixed?9:14)/Math.max(d,.5));c.x+=dx*k;c.z+=dz*k;c.y+=dy*k}
     else if(c.fixed&&c.y!==c.by)c.y+=(c.by-c.y)*Math.min(1,dt*3);
     if(d2>90000)continue;
@@ -1122,7 +1122,7 @@ function startTrick(c,air){const free=c.goo;c.goo=false;const k=c===P.car?TRICKS
   if(c===P.car){sfx.whoosh();for(let i=0;i<16;i++)brick(c.x,c.y+.6,c.z,rr(-5,5),rr(2,7),rr(-5,5),.22,.22,.22,_c.setHSL(Math.random(),.9,.62).getHex(),rr(.6,1.2))}}
 function endTrick(c){const k=c.trick;c.trick=null;if(c!==P.car||c.dead)return;
   if(k.t>=k.dur*.8){const nm={flip:['Back flip!','Double flip!'],roll:['Barrel roll!','Double roll!'],spin:['Spinner!','Super spin!']}[k.k][k.n-1];
-    toast(nm);sfx.trick();dropCoins(c.x,c.y,c.z,k.free?1:k.n*3);
+    toast(nm);sfx.trick();dropCoins(c.x,c.y,c.z,k.free?2:k.n*5);
     for(let i=0;i<30;i++)brick(c.x,c.y+1,c.z,rr(-8,8),rr(6,14),rr(-8,8),.25,.25,.25,_c.setHSL(Math.random(),.9,.6).getHex(),rr(1,2))}}
 function damage(c,d){if(c.dead)return;c.hp-=d;if(c===P.car)hudDirty=true;if(c.hp<=0)explode(c)}
 function explode(c){ST.smash++;
@@ -1134,7 +1134,7 @@ function explode(c){ST.smash++;
   flash(c.x,c.y+1.2,c.z,c.t.L*1.6);sfx.boom(d);if(mine||d<25)buzz('heavy');if(d<60)shake=Math.max(shake,mine?.9:.6*(1-d/60)+.15);
   removeCar(c);
   if(mine){P.car=null;P.x=c.x;P.z=c.z;P.y=c.y+1;P.vy=15;P.face=c.heading;P.g.visible=true;P.ground=false;hudDirty=true;toast('Kaboom! Find a new ride');}
-  else{smashCount++;hudDirty=true;dropCoins(c.x,c.y,c.z,6);toast(rpick(['Obliterated!','Smashed to bits!','Ka-boom!','Brick blast!','Crunch!']))}
+  else{smashCount++;hudDirty=true;dropCoins(c.x,c.y,c.z,9);toast(rpick(['Obliterated!','Smashed to bits!','Ka-boom!','Brick blast!','Crunch!']))}
 }
 function smashProp(p,vx,vz,mine){p.alive=false;p.mesh.visible=false;p.respawn=time+28;
   burstParts(p.d.parts,p.x,p.y+.06,p.z,p.ry,vx*.7,vz*.7,6);const d=dist2P(p.x,p.z);sfx.smash(d);
@@ -1251,7 +1251,7 @@ function placeMon(m,s){m.x=m.hx=m.tx=s.x;m.z=m.hz=m.tz=s.z;m.y=groundH(s.x,s.z);
 function zap(m){if(!m.on)return;ST.zaps++;m.hp--;m.flash=.45;m.stun=.7;sfx.giggle(dist2P(m.x,m.z));sparks(m.x,m.y+m.h*.6,m.z,8,rpick([0xffd23f,0xff8fc7,0x7fd8ff]));if(m.hp<=0)poofMon(m)}
 function poofMon(m){m.on=false;m.g.visible=false;m.t=time+rr(20,32);
   for(let i=0;i<40;i++)brick(m.x+rr(-1,1),m.y+rr(.5,m.h),m.z+rr(-1,1),rr(-8,8),rr(5,14),rr(-8,8),.3,.3,.3,_c.setHSL(Math.random(),.9,.62).getHex(),rr(1.2,2.4));
-  puff(m.x,m.y+1,m.z,0xffffff,8);flash(m.x,m.y+m.h*.5,m.z,4);sfx.poof();dropCoins(m.x,m.y,m.z,6);smashCount++;hudDirty=true;
+  puff(m.x,m.y+1,m.z,0xffffff,8);flash(m.x,m.y+m.h*.5,m.z,4);sfx.poof();dropCoins(m.x,m.y,m.z,8);smashCount++;hudDirty=true;
   toast(rpick(['Poof!','Zapped!','Bye bye!','Ta-da!','Boing!']))}
 function updateMons(dt){
   for(const m of mons){
@@ -1290,7 +1290,7 @@ function openBarn(bn){statOnce('Barn');bn.full=false;bn.door.visible=false;bn.st
   const col=SPCOL[type];let c;
   if(P.car){const o=P.car;c=makeCar(type,col,o.x,o.z,o.heading);c.y=o.y;removeCar(o);c.parked=false;c.used=true;P.car=c}
   else{c=makeCar(type,col,fx+bn.s*2,fz+bn.c*2,bn.a);enterCar(c)}
-  flash(c.x,c.y+1.5,c.z,7);sfx.prize();dropCoins(c.x,c.y,c.z,isNew?12:8);toast(isNew?'Barn find! '+NAMES[type]:'Barn find!');hudDirty=true}
+  flash(c.x,c.y+1.5,c.z,7);sfx.prize();dropCoins(c.x,c.y,c.z,isNew?18:12);toast(isNew?'Barn find! '+NAMES[type]:'Barn find!');hudDirty=true}
 function updateBarns(dt){
   const px=P.car?P.car.x:P.x,pz=P.car?P.car.z:P.z,py=P.car?P.car.y:P.y;
   for(const b of barns){if(!b.full)continue;b.star.rotation.y=time*2;b.star.position.y=13+Math.sin(time*2+b.x)*.3;
