@@ -1910,7 +1910,7 @@ barns.filter(b=>landOpen(b.land)).sort(()=>Math.random()-.5).slice(0,3+save.land
 // Sends Plausible-style events: {name, url, domain, props} to a Cloudflare relay (worker bts-stats in the Cloudflare
 // account) that forwards them to Plausible with a fixed IP, so Plausible never sees the player's IP or location.
 const STATS={endpoint:'https://bts-stats.erinmkunz.workers.dev/',domain:'bricktownsmash.com',max:60};
-const ST={n:0,log:[],once:new Set(),areas:new Set(),smash:0,zaps:0,wins:0,errs:0,t0:0};
+const ST={n:0,log:[],once:new Set(),areas:new Set(),smash:0,zaps:0,wins:0,bad:new Set(),t0:0};
 const stPlat=(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.buzz)?'app':'web';
 const stDev=/iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'iPad':/iPhone|iPod/.test(navigator.userAgent)?'iPhone':/Macintosh/.test(navigator.userAgent)?'Mac':'Other';
 function stat(name,props){try{if(ST.n>=STATS.max)return;ST.n++;
@@ -1928,7 +1928,20 @@ setInterval(stArea,3000);
 function stSummary(){if(!started)return;const m=(time-ST.t0)/60;if(m<.1)return;ST.t0=time;
   stat('Session',{minutes:stBucket(m,[1,5,10,20,40]),smashes:stBucket(ST.smash,[1,10,50,200]),zaps:stBucket(ST.zaps,[1,10,50]),learn_wins:stBucket(ST.wins,[1,5,20])});ST.smash=ST.zaps=ST.wins=0}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stSummary()});
-window.addEventListener('error',e=>{if(ST.errs++>=3)return;stat('Error',{msg:String(e.message||'').slice(0,80),line:String(e.lineno||0)})});
+// Crashes of the whole app are in Apple's crash reports (Xcode > Window > Organizer > Crashes). Apple cannot see problems inside
+// the game, so those go out as 'Error' stats, each one once per play, 5 at most. Quoted text is removed: it could be the plate.
+function stErr(msg,line){msg=String(msg||'Unknown').replace(/"[^"]*"?/g,'"..."').slice(0,80);const k=msg+line;
+  if(ST.bad.has(k)||ST.bad.size>=5)return;ST.bad.add(k);stat('Error',{msg,line:String(line||0)})}
+window.addEventListener('error',e=>stErr(e.message,e.lineno));
+window.addEventListener('unhandledrejection',e=>stErr(e.reason&&e.reason.message||e.reason,e.reason&&e.reason.line));
+renderer.domElement.addEventListener('webglcontextlost',()=>{if(!document.hidden)stErr('Glitch: 3D picture lost')});
+if(/[?&]restarted/.test(location.search))stErr('Glitch: iOS restarted the game'); // set by the app, see GameView.swift
+// a gap of 10 seconds or more between frames is a freeze (over 2 minutes the device was just asleep); under 20 frames a second for 20 seconds is slow
+{let was=0,n=0,t=0;const tick=now=>{requestAnimationFrame(tick);const gap=was?now-was:0;was=now;
+  if(gap>=10000&&gap<120000)stErr('Glitch: froze');
+  if(!started||gap>2000||!t){n=0;t=now;return}
+  n++;if(now-t>=20000){if(n*1000/(now-t)<20)stErr('Glitch: very slow');n=0;t=now}};
+document.addEventListener('visibilitychange',()=>{was=t=0});requestAnimationFrame(tick)}
 function startGame(){if(started||setOpen)return;started=true;ST.t0=time;stat('Play',{learn:save.learn?'on':'off'});if(P.car)statOnce('Drive',{car:P.car.type});initAudio();$('start').hidden=true;$('bGarage').hidden=false;$('bLearn').hidden=false;if(save.learn){L.next=time+1.5;lsayUnlock()}
   if(save.timerOn&&save.timerUsed>=save.timerMin*60)showTimesUp();camYaw=P.car?P.car.heading:camYaw;camPitch=.34;hudDirty=true;
   if(!isTouch&&!padSeen)showHint('Arrows drive · space pew · E in and out · shift run · Q jump',6);

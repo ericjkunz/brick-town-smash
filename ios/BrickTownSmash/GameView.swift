@@ -66,7 +66,9 @@ struct GameView: UIViewRepresentable {
 
         /// iOS can stop the web view when memory is low; start the game again instead of a blank screen.
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-            webView.load(URLRequest(url: GameFiles.home))
+            // iOS also does this in the background, which is normal. Only tell the game's stats if it happened during play.
+            let playing = UIApplication.shared.applicationState == .active
+            webView.load(URLRequest(url: playing ? GameFiles.restarted : GameFiles.home))
         }
     }
 }

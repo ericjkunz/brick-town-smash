@@ -8,6 +8,7 @@ import WebKit
 final class GameFiles: NSObject, WKURLSchemeHandler {
     static let scheme = "bricktown"
     static let home = URL(string: "bricktown://game/index.html")!
+    static let restarted = URL(string: "bricktown://game/index.html?restarted")!
 
     static let swaps = [
         "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js": "three.min.js",
