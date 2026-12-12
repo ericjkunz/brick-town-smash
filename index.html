@@ -1434,19 +1434,34 @@ const tb={gas:false,brake:false,fire:false,jump:false};let tAct=false,tJump=fals
 const joy={id:-1,ox:0,oy:0,x:0,y:0};
 const jz=$('joyzone'),jb=$('joybase'),jk=$('joyknob');
 const usingTouch=()=>{document.body.classList.remove('pad');document.body.classList.add('touch')};
-jz.addEventListener('pointerdown',e=>{if(joy.id!==-1)return;usingTouch();joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.x=joy.y=0;
-  jb.style.left=e.clientX+'px';jb.style.top=e.clientY+'px';jk.style.transform='';try{jz.setPointerCapture(e.pointerId)}catch(_){ }e.preventDefault()});
-jz.addEventListener('pointermove',e=>{if(e.pointerId!==joy.id)return;let dx=(e.clientX-joy.ox)/52,dy=(e.clientY-joy.oy)/52;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
-  joy.x=dx;joy.y=dy;jk.style.transform=`translate(${dx*42}px,${dy*42}px)`});
-const joyEnd=e=>{if(e.pointerId!==joy.id)return;joy.id=-1;joy.x=joy.y=0;jk.style.transform='';jb.style.left='';jb.style.top=''};
-jz.addEventListener('pointerup',joyEnd);jz.addEventListener('pointercancel',joyEnd);
+// Phones sometimes swallow the "finger lifted" message (edge swipes, pop-ups, the shop opening mid-drive). So the newest finger
+// always takes over, and the stick lets go whenever no finger is really on it: it can never stay stuck.
+const JR=52;
+function joyStart(e){joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.x=joy.y=0;
+  jb.style.left=e.clientX+'px';jb.style.top=e.clientY+'px';jk.style.transform='';try{jz.setPointerCapture(e.pointerId)}catch(_){ }}
+function joyOff(){joy.id=-1;joy.x=joy.y=0;jk.style.transform='';jb.style.left='';jb.style.top=''}
+jz.addEventListener('pointerdown',e=>{usingTouch();joyStart(e);e.preventDefault()});
+const joyMove=e=>{if(joy.id===-1&&e.pointerType==='touch'&&e.target===jz)joyStart(e);if(e.pointerId!==joy.id)return;
+  if(e.pointerType==='mouse'&&!e.buttons){joyOff();return}
+  let dx=(e.clientX-joy.ox)/JR,dy=(e.clientY-joy.oy)/JR;const m=Math.hypot(dx,dy);
+  if(m>1){dx/=m;dy/=m;if(m>1.3){const k=(m-1.3)*JR;joy.ox+=dx*k;joy.oy+=dy*k;jb.style.left=joy.ox+'px';jb.style.top=joy.oy+'px'}} // the base follows a thumb that slides far, so turning back works straight away
+  joy.x=dx;joy.y=dy;jk.style.transform=`translate(${dx*42}px,${dy*42}px)`};
+const joyEnd=e=>{if(e.pointerId===joy.id)joyOff()};
+window.addEventListener('pointermove',joyMove);for(const ev of['pointerup','pointercancel'])window.addEventListener(ev,joyEnd,true);jz.addEventListener('lostpointercapture',joyEnd);
+const btnOffs=[];
+function releaseTouch(){joyOff();lookId=-1;for(const f of btnOffs)f()}
+// double check against the fingers the phone says are really down
+const touchCheck=e=>{const on=new Set();for(const t of e.touches)on.add(t.target);if(!on.size){releaseTouch();return}
+  if(joy.id!==-1&&!on.has(jz))joyOff();for(const f of btnOffs)if(!on.has(f.el)&&!on.has(f.el.firstElementChild))f()};
+for(const ev of['touchend','touchcancel'])document.addEventListener(ev,touchCheck,{passive:true,capture:true});
+window.addEventListener('blur',releaseTouch);window.addEventListener('pagehide',releaseTouch);document.addEventListener('visibilitychange',releaseTouch);
 const lz=$('lookzone');let lookId=-1,lpx=0,lpy=0;
 lz.addEventListener('pointerdown',e=>{usingTouch();lookId=e.pointerId;lpx=e.clientX;lpy=e.clientY;try{lz.setPointerCapture(e.pointerId)}catch(_){ }});
 lz.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;dragX+=e.clientX-lpx;dragY+=e.clientY-lpy;lpx=e.clientX;lpy=e.clientY});
 const lookEnd=e=>{if(e.pointerId===lookId)lookId=-1};lz.addEventListener('pointerup',lookEnd);lz.addEventListener('pointercancel',lookEnd);
 function bindBtn(id,down,up){const el=$(id);
   el.addEventListener('pointerdown',e=>{usingTouch();el.classList.add('on');down();e.preventDefault()});
-  const u=()=>{el.classList.remove('on');up&&up()};el.addEventListener('pointerup',u);el.addEventListener('pointercancel',u);el.addEventListener('pointerleave',u)}
+  const u=()=>{el.classList.remove('on');up&&up()};u.el=el;btnOffs.push(u);el.addEventListener('lostpointercapture',u);el.addEventListener('pointerup',u);el.addEventListener('pointercancel',u);el.addEventListener('pointerleave',u)}
 bindBtn('bGas',()=>tb.gas=true,()=>tb.gas=false);bindBtn('bBrake',()=>tb.brake=true,()=>tb.brake=false);
 bindBtn('bFire',()=>tb.fire=true,()=>tb.fire=false);bindBtn('bJump',()=>{tJump=true});bindBtn('bAct',()=>{tAct=true});bindBtn('bSiren',()=>{tSiren=true});bindBtn('bBoost',()=>{tBoost=true});
 // desktop mouse look
@@ -1599,7 +1614,7 @@ function gMove(dr,di){if(dr){gf.row=clamp(gf.row+dr,0,3);if(gTab==='map'&&gf.row
   else gf.i=clamp(gf.i+di,0,rowEls(gf.row).length-1);menuFocus()}
 function gPress(){const el=rowEls(gf.row)[gf.i];if(el)el.click()}
 let gpPrev={a:true,b:true,dir:''},gRep=0;
-function openGarage(tab,focus){if(garageOpen||setOpen||timesUp||!started)return;statOnce('Garage');garageOpen=true;if(!elGC.children.length)buildGarage();
+function openGarage(tab,focus){if(garageOpen||setOpen||timesUp||!started)return;statOnce('Garage');garageOpen=true;releaseTouch();if(!elGC.children.length)buildGarage();
   gs={car:owns(save.car)?save.car:'sedan',col:ownCol(save.col)?save.col:0xe23b3b,pat:ownPat(save.pat)?save.pat:'none'};gTab=tab||'cars';gf={row:1,i:gTab==='map'?Math.max(0,SHOP.indexOf(focus)):ALLCARS.indexOf(gs.car)};gpPrev={a:true,b:true,dir:''};
   plateOpen=false;$('gcard').hidden=false;$('pcard').hidden=true;elG.hidden=false;silence();sfx.click();drawPlate();refreshGarage()}
 function resumeAfterMenu(){last=performance.now();padA=padY=padSt=padSv=true;for(const k in keys)keys[k]=false;tb.gas=tb.brake=tb.fire=false;
@@ -1638,7 +1653,7 @@ function newGate(){const a=3+Math.floor(Math.random()*7),b=3+Math.floor(Math.ran
   const opts=new Set([gateAns]);while(opts.size<4){const v=gateAns+Math.floor(Math.random()*9)-4;if(v>0)opts.add(v)}
   elSA.innerHTML='';[...opts].sort(()=>Math.random()-.5).forEach(v=>{const b=document.createElement('button');b.type='button';b.className='sbtn';b.textContent=v;
     b.addEventListener('click',()=>{if(v===gateAns){gateOk=true;sNav=0;sfx.click();showSet()}else{nope(b);setTimeout(()=>{if(!gateOk){newGate();menuFocus()}},380)}});elSA.appendChild(b)})}
-function openSettings(){statOnce('Grown-up settings');if(setOpen)return;if(garageOpen){garageOpen=false;elG.hidden=true}
+function openSettings(){statOnce('Grown-up settings');if(setOpen)return;releaseTouch();if(garageOpen){garageOpen=false;elG.hidden=true}
   setOpen=true;gateOk=false;timerChanged=false;sNav=0;gpPrev={a:true,b:true,dir:''};elS.hidden=false;elTU.hidden=true;newGate();showSet();silence()}
 function showSet(){elSG.hidden=gateOk;elSB.hidden=!gateOk;
   const tg=$('sTimer'),lw=$('sLow');tg.textContent=save.timerOn?'On':'Off';tg.classList.toggle('on',save.timerOn);
@@ -1654,7 +1669,7 @@ function closeSettings(){if(!setOpen)return;setOpen=false;elS.hidden=true;
   if(!save.timerOn)timesUp=false;
   saveDirty=true;persist();hudDirty=true;
   if(timesUp)elTU.hidden=false;else{elTU.hidden=true;resumeAfterMenu()}}
-function showTimesUp(){if(timesUp)return;timesUp=true;if(garageOpen){garageOpen=false;elG.hidden=true}elTU.hidden=false;silence();sNav=0;gpPrev={a:true,b:true,dir:''};persist()}
+function showTimesUp(){if(timesUp)return;timesUp=true;releaseTouch();if(garageOpen){garageOpen=false;elG.hidden=true}elTU.hidden=false;silence();sNav=0;gpPrev={a:true,b:true,dir:''};persist()}
 $('sclose').addEventListener('click',closeSettings);$('sDone').addEventListener('click',closeSettings);
 $('sTimer').addEventListener('click',()=>{save.timerOn=!save.timerOn;timerChanged=true;sfx.click();showSet()});
 $('sMinus').addEventListener('click',()=>{save.timerMin=Math.max(5,save.timerMin-5);timerChanged=true;sfx.click();showSet()});

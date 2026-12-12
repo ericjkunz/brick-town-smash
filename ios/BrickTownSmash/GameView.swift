@@ -8,6 +8,8 @@ struct GameView: UIViewRepresentable {
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(GameFiles(), forURLScheme: GameFiles.scheme)
         config.allowsInlineMediaPlayback = true
+        // No text selecting: a long thumb press must never turn into the magnifier and steal the joystick.
+        config.preferences.isTextInteractionEnabled = false
         // Tells the game it runs as an app, which hides the "Add to Home Screen" tip.
         config.userContentController.addUserScript(WKUserScript(
             source: "Object.defineProperty(navigator,'standalone',{value:true,configurable:true})",
