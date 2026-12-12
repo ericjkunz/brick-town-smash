@@ -1658,7 +1658,9 @@ function newGate(){const a=3+Math.floor(Math.random()*7),b=webGate?4+Math.floor(
 // Our website is the only link out. A times question comes first, and a wrong answer goes back to the settings.
 // In the iOS app GameView.swift hands the address to Safari.
 const WEBSITE='https://2brothersgames.com/';
-function openWebsite(){if(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.buzz)location.href=WEBSITE;else window.open(WEBSITE,'_blank','noopener')}
+// In the app, Swift opens Safari (GameView.swift, "website"). On the web it opens a new tab, or this one if the browser blocks new tabs.
+function openWebsite(){const h=window.webkit&&webkit.messageHandlers;if(h&&h.website){h.website.postMessage('open');return}
+  const w=window.open(WEBSITE,'_blank');if(w)w.opener=null;else location.href=WEBSITE}
 function openSettings(){statOnce('Grown-up settings');if(setOpen)return;releaseTouch();if(garageOpen){garageOpen=false;elG.hidden=true}
   setOpen=true;gateOk=false;webGate=false;timerChanged=false;sNav=0;gpPrev={a:true,b:true,dir:''};elS.hidden=false;elTU.hidden=true;newGate();showSet();silence()}
 function showSet(){elSG.hidden=gateOk&&!webGate;elSB.hidden=!elSG.hidden;
