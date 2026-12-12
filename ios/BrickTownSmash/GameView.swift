@@ -20,7 +20,6 @@ struct GameView: UIViewRepresentable {
             injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         // The game sends "light", "medium" or "heavy" when the car bumps or smashes something.
         config.userContentController.add(Buzz(), name: "buzz")
-        Glitches.shared.prepare(config)
 
         let view = WKWebView(frame: .zero, configuration: config)
         view.navigationDelegate = context.coordinator
@@ -34,7 +33,6 @@ struct GameView: UIViewRepresentable {
         #if DEBUG
         view.isInspectable = true
         #endif
-        Glitches.shared.watch(view)
         view.load(URLRequest(url: GameFiles.home))
         return view
     }
@@ -68,7 +66,6 @@ struct GameView: UIViewRepresentable {
 
         /// iOS can stop the web view when memory is low; start the game again instead of a blank screen.
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-            Glitches.shared.gameStopped()
             webView.load(URLRequest(url: GameFiles.home))
         }
     }
