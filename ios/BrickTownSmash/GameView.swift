@@ -57,9 +57,12 @@ struct GameView: UIViewRepresentable {
     }
 
     final class Coordinator: NSObject, WKNavigationDelegate {
-        /// Only the game itself can load: no websites, no links out.
+        /// Only the game itself can load. Our own website opens in Safari (the game asks a grown-up question first).
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                      decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
+            if let url = action.request.url, url.scheme == "https", url.host == "2brothersgames.com" {
+                UIApplication.shared.open(url)
+            }
             decisionHandler(action.request.url?.scheme == GameFiles.scheme ? .allow : .cancel)
         }
 

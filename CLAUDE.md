@@ -52,7 +52,7 @@ Kid friendly:
 - The player cannot be hurt, cannot die and cannot lose. If the player's car explodes they pop out unharmed and find another.
 - No scary, gory or mean content. No guns that look real; the blaster is a toy sci-fi laser that goes "pew".
 - No reading required to play. Words on screen are short and friendly. Sentence case for all text.
-- No ads, links out, purchases, accounts, chat, or collecting any personal information.
+- No ads, links out (except 2brothersgames.com in the grown-up settings, behind a times question), purchases, accounts, chat, or collecting any personal information.
 - Keep it original. Do not copy characters, names, logos, music or the look of existing games, films or toy brands.
 
 Devices:
