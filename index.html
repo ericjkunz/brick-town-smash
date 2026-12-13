@@ -235,7 +235,7 @@ h1 span{color:var(--brick-red)}
   <div class="mcard">
     <div class="mtop"><div class="mtitle">Settings</div><button id="sclose" class="xbtn" type="button" aria-label="Close">✕</button></div>
     <div id="sgate">
-      <div class="mtext">Grown-ups only. What is <b id="sq">7 + 6</b>?</div>
+      <div class="mtext">Grown-ups only. What is <b id="sq">7 × 6</b>?</div>
       <div id="sans" class="mrow" style="margin-top:10px"></div>
     </div>
     <div id="sbody" hidden style="display:flex;flex-direction:column;gap:12px">
@@ -1650,20 +1650,20 @@ function plateMove(a){const els=plateEls(),r=els[pNav].getBoundingClientRect(),c
 
 /* ---------- settings for grown-ups: play timer and low sound mode ---------- */
 const elS=$('settings'),elSG=$('sgate'),elSB=$('sbody'),elSQ=$('sq'),elSA=$('sans'),elTU=$('timesup');
-let setOpen=false,gateOk=false,webGate=false,gateAns=0,timerChanged=false,timesUp=false;
-function newGate(){const a=3+Math.floor(Math.random()*7),b=webGate?4+Math.floor(Math.random()*6):3+Math.floor(Math.random()*7);gateAns=webGate?a*b:a+b;elSQ.textContent=a+(webGate?' × ':' + ')+b;
+let setOpen=false,gateOk=false,gateAns=0,timerChanged=false,timesUp=false;
+function newGate(){const a=3+Math.floor(Math.random()*7),b=4+Math.floor(Math.random()*6);gateAns=a*b;elSQ.textContent=a+' × '+b;
   const opts=new Set([gateAns]);while(opts.size<4){const v=gateAns+Math.floor(Math.random()*9)-4;if(v>0)opts.add(v)}
   elSA.innerHTML='';[...opts].sort(()=>Math.random()-.5).forEach(v=>{const b=document.createElement('button');b.type='button';b.className='sbtn';b.textContent=v;
-    b.addEventListener('click',()=>{if(v===gateAns){if(webGate){webGate=false;openWebsite()}else gateOk=true;sNav=0;sfx.click();showSet()}else{nope(b);setTimeout(()=>{if(webGate){webGate=false;sNav=0;showSet()}else if(!gateOk){newGate();menuFocus()}},380)}});elSA.appendChild(b)})}
-// Our website is the only link out. A times question comes first, and a wrong answer goes back to the settings.
+    b.addEventListener('click',()=>{if(v===gateAns){gateOk=true;sNav=0;sfx.click();showSet()}else{nope(b);setTimeout(()=>{if(!gateOk){newGate();menuFocus()}},380)}});elSA.appendChild(b)})}
+// Our website is the only link out. It sits behind the times question that opens these settings, so it doesn't ask again.
 // In the iOS app GameView.swift hands the address to Safari.
 const WEBSITE='https://2brothersgames.com/';
 // In the app, Swift opens Safari (GameView.swift, "website"). On the web it opens a new tab, or this one if the browser blocks new tabs.
 function openWebsite(){const h=window.webkit&&webkit.messageHandlers;if(h&&h.website){h.website.postMessage('open');return}
   const w=window.open(WEBSITE,'_blank');if(w)w.opener=null;else location.href=WEBSITE}
 function openSettings(){statOnce('Grown-up settings');if(setOpen)return;releaseTouch();if(garageOpen){garageOpen=false;elG.hidden=true}
-  setOpen=true;gateOk=false;webGate=false;timerChanged=false;sNav=0;gpPrev={a:true,b:true,dir:''};elS.hidden=false;elTU.hidden=true;newGate();showSet();silence()}
-function showSet(){elSG.hidden=gateOk&&!webGate;elSB.hidden=!elSG.hidden;
+  setOpen=true;gateOk=false;timerChanged=false;sNav=0;gpPrev={a:true,b:true,dir:''};elS.hidden=false;elTU.hidden=true;newGate();showSet();silence()}
+function showSet(){elSG.hidden=gateOk;elSB.hidden=!elSG.hidden;
   const tg=$('sTimer'),lw=$('sLow');tg.textContent=save.timerOn?'On':'Off';tg.classList.toggle('on',save.timerOn);
   $('sMin').textContent=save.timerMin;$('sTimeRow').classList.toggle('dim',!save.timerOn);
   lw.textContent=save.low?'On':'Off';lw.classList.toggle('on',save.low);
@@ -1684,7 +1684,7 @@ $('sMinus').addEventListener('click',()=>{save.timerMin=Math.max(5,save.timerMin
 $('sPlus').addEventListener('click',()=>{save.timerMin=Math.min(120,save.timerMin+5);timerChanged=true;sfx.click();showSet()});
 $('sLow').addEventListener('click',()=>{save.low=!save.low;sfx.click();showSet()});
 $('sMusic').addEventListener('click',()=>{save.music=!save.music;sfx.click();showSet()});
-$('sWeb').addEventListener('click',()=>{webGate=true;sNav=0;sfx.click();newGate();showSet()});
+$('sWeb').addEventListener('click',()=>{sfx.click();openWebsite()});
 $('tuMore').addEventListener('click',()=>openSettings());
 for(const el of[elG,elS,elTU])el.addEventListener('click',()=>{const a=document.activeElement;if(a&&a.blur)a.blur()},true);
 $('bGarage').addEventListener('pointerdown',e=>{e.preventDefault();openGarage()});
