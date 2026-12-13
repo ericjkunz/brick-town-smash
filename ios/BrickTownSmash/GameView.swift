@@ -20,10 +20,12 @@ struct GameView: UIViewRepresentable {
             injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         // The game sends "light", "medium" or "heavy" when the car bumps or smashes something.
         config.userContentController.add(Buzz(), name: "buzz")
-        // The grown-up settings ask for our website, after the times question.
+        // The grown-up settings ask for our website or privacy policy, after the times question.
         config.userContentController.add(Website(), name: "website")
 
         let view = WKWebView(frame: .zero, configuration: config)
+        // Web views normally tell every server the type of device and iOS version. This says the same thing on all devices.
+        view.customUserAgent = "BrickTownSmash"
         view.navigationDelegate = context.coordinator
         view.isOpaque = false
         view.backgroundColor = UIColor(named: "Sky")
@@ -56,12 +58,16 @@ struct GameView: UIViewRepresentable {
         }
     }
 
-    /// Opens 2brothersgames.com in Safari. The address is fixed here, so the game can never open anything else.
+    /// Opens our website or its privacy policy in Safari. The addresses are fixed here, so the game can never open anything else.
     final class Website: NSObject, WKScriptMessageHandler {
-        static let url = URL(string: "https://2brothersgames.com/")!
+        static let pages = [
+            "home": URL(string: "https://2brothersgames.com/")!,
+            "privacy": URL(string: "https://2brothersgames.com/privacy.html")!,
+        ]
 
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-            UIApplication.shared.open(Self.url)
+            guard let page = message.body as? String, let url = Self.pages[page] else { return }
+            UIApplication.shared.open(url)
         }
     }
 

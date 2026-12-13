@@ -164,7 +164,7 @@ body.touch:not(.pad) #boostPill{display:none}
 .sbtn,.tog,.xbtn{font:700 22px/1 var(--font-display);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);background:#dff3ff;color:var(--ink);min-width:60px;min-height:52px;padding:0 14px;cursor:pointer}
 .tog{min-width:88px;background:#e9e9ee}.tog.on{background:var(--brick-green)}
 .xbtn{border-radius:50%;width:52px;min-width:52px;padding:0;background:var(--brick-red);color:var(--paper)}
-.sbtn.wide{padding:0 22px}#blogo{width:230px;max-width:100%;height:auto;align-self:center;flex:none;margin-top:8px}#sWeb{align-self:center;font-size:18px}
+.sbtn.wide{padding:0 22px}#blogo{width:230px;max-width:100%;height:auto;align-self:center;flex:none;margin-top:8px}#sWeb,#sPriv{font-size:18px}
 .step{display:flex;align-items:center;gap:12px}.step b{min-width:44px;text-align:center;font-size:26px;font-variant-numeric:tabular-nums}
 @media (max-height:430px){.mcard{gap:7px;padding:10px 16px;font-size:18px}.sbtn,.tog,.xbtn{min-height:44px}.xbtn{width:44px;min-width:44px}}
 @media (orientation:portrait) and (max-width:700px){#gtop{flex-wrap:wrap}#gtabs{order:3;width:100%;justify-content:center}}
@@ -248,7 +248,7 @@ h1 span{color:var(--brick-red)}
       <div class="mtext small" id="sHome">Tip: open this page in Safari, tap Share, then Add to Home Screen. It then opens like an app and works without the internet.</div>
       <button id="sDone" class="sbtn wide" type="button" style="align-self:center;background:var(--brick-green)">Done</button>
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1052 270" id="blogo" role="img" aria-label="2 Brothers Games"><g transform="translate(16 244) scale(1.08)"><g transform="translate(6 0)"><rect x="19.2" y="-192" width="38.3" height="40" rx="9" fill="#ff4b4b"/><rect x="84.5" y="-192" width="38.3" height="40" rx="9" fill="#ff4b4b"/><rect y="-176" width="142" height="176" rx="26" fill="#d63636"/><rect y="-176" width="142" height="161" rx="26" fill="#ff4b4b"/><g fill="#1f2a44"><ellipse cx="49" cy="-112" rx="10" ry="13"/><ellipse cx="97" cy="-112" rx="10" ry="13"/></g><circle cx="52.500" cy="-117" r="4" fill="#fff"/><circle cx="100.500" cy="-117" r="4" fill="#fff"/><path d="M49 -82Q73 -58 97 -82" fill="none" stroke="#1f2a44" stroke-width="9" stroke-linecap="round"/></g><g transform="translate(157 0) rotate(-5 0 0)"><rect x="15.9" y="-142" width="31.9" height="40" rx="9" fill="#ffd21f"/><rect x="70.2" y="-142" width="31.9" height="40" rx="9" fill="#ffd21f"/><rect y="-126" width="118" height="126" rx="26" fill="#e3ae00"/><rect y="-126" width="118" height="111" rx="26" fill="#ffd21f"/><g fill="#1f2a44"><ellipse cx="39" cy="-82" rx="9" ry="12"/><ellipse cx="80" cy="-82" rx="9" ry="12"/></g><circle cx="42" cy="-86.500" r="3.600" fill="#fff"/><circle cx="83" cy="-86.500" r="3.600" fill="#fff"/><path d="M38 -59H81A21.500 21.500 0 0 1 38 -59Z" fill="#1f2a44" stroke="#1f2a44" stroke-width="5" stroke-linejoin="round"/><path d="M48 -46A13 9 0 0 1 71 -46A20 20 0 0 1 48 -46Z" fill="#ff4b4b"/></g></g><g transform="translate(342 112)"><g transform="translate(9.0 0) scale(1)" fill="none" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(0 0)" d="M3 -62A26 26 0 0 1 55 -62C55 -38 22 -24 2 0H58" stroke="#ff4b4b"/><path transform="translate(120 0)" d="M0 0V-88H28A21 21 0 0 1 28 -46H0M28 -46H33A23 23 0 0 1 33 0H0" stroke="#1f2a44"/><path transform="translate(205 0)" d="M0 0V-60M0 -30A30 30 0 0 1 27 -60" stroke="#1f2a44"/><path transform="translate(255 0)" d="M0 -30A30 30 0 1 1 60 -30A30 30 0 1 1 0 -30Z" stroke="#1f2a44"/><path transform="translate(344 0)" d="M12 -82V-20A20 20 0 0 0 30 0M-4 -60H30" stroke="#1f2a44"/><path transform="translate(403 0)" d="M0 0V-88M0 -34A26 26 0 0 1 52 -34V0" stroke="#1f2a44"/><path transform="translate(484 0)" d="M4 -31H60A30 30 0 1 0 48 -5" stroke="#1f2a44"/><path transform="translate(573 0)" d="M0 0V-60M0 -30A30 30 0 0 1 27 -60" stroke="#1f2a44"/><path transform="translate(623 0)" d="M43 -50C39 -57 32 -60 24 -60C12 -60 4 -54 4 -45C4 -35 13 -33 24 -31C37 -28 45 -25 45 -15C45 -6 36 0 24 0C13 0 4 -4 0 -12" stroke="#1f2a44"/></g></g><g transform="translate(342 238)"><g transform="translate(9.0 0) scale(1)" fill="none" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(0 0)" d="M76 -75A44 44 0 1 0 88 -42H56" stroke="#1f2a44"/><path transform="translate(117 0)" d="M0 -30A30 30 0 1 1 60 -30A30 30 0 1 1 0 -30ZM60 -60V0" stroke="#1f2a44"/><path transform="translate(206 0)" d="M0 0V-60M0 -35A25 25 0 0 1 50 -35V0M50 -35A25 25 0 0 1 100 -35V0" stroke="#1f2a44"/><path transform="translate(335 0)" d="M4 -31H60A30 30 0 1 0 48 -5" stroke="#1f2a44"/><path transform="translate(424 0)" d="M43 -50C39 -57 32 -60 24 -60C12 -60 4 -54 4 -45C4 -35 13 -33 24 -31C37 -28 45 -25 45 -15C45 -6 36 0 24 0C13 0 4 -4 0 -12" stroke="#1f2a44"/></g></g></svg>
-      <button id="sWeb" class="sbtn" type="button">🌐 2brothersgames.com</button>
+      <div class="mrow"><button id="sWeb" class="sbtn" type="button">🌐 2brothersgames.com</button><button id="sPriv" class="sbtn" type="button">🔒 Privacy policy</button></div>
     </div>
   </div>
 </div>
@@ -1657,10 +1657,10 @@ function newGate(){const a=3+Math.floor(Math.random()*7),b=4+Math.floor(Math.ran
     b.addEventListener('click',()=>{if(v===gateAns){gateOk=true;sNav=0;sfx.click();showSet()}else{nope(b);setTimeout(()=>{if(!gateOk){newGate();menuFocus()}},380)}});elSA.appendChild(b)})}
 // Our website is the only link out. It sits behind the times question that opens these settings, so it doesn't ask again.
 // In the iOS app GameView.swift hands the address to Safari.
-const WEBSITE='https://2brothersgames.com/';
+const WEBSITE={home:'https://2brothersgames.com/',privacy:'https://2brothersgames.com/privacy.html'};
 // In the app, Swift opens Safari (GameView.swift, "website"). On the web it opens a new tab, or this one if the browser blocks new tabs.
-function openWebsite(){const h=window.webkit&&webkit.messageHandlers;if(h&&h.website){h.website.postMessage('open');return}
-  const w=window.open(WEBSITE,'_blank');if(w)w.opener=null;else location.href=WEBSITE}
+function openWebsite(page){const h=window.webkit&&webkit.messageHandlers;if(h&&h.website){h.website.postMessage(page);return}
+  const w=window.open(WEBSITE[page],'_blank');if(w)w.opener=null;else location.href=WEBSITE[page]}
 function openSettings(){statOnce('Grown-up settings');if(setOpen)return;releaseTouch();if(garageOpen){garageOpen=false;elG.hidden=true}
   setOpen=true;gateOk=false;timerChanged=false;sNav=0;gpPrev={a:true,b:true,dir:''};elS.hidden=false;elTU.hidden=true;newGate();showSet();silence()}
 function showSet(){elSG.hidden=gateOk;elSB.hidden=!elSG.hidden;
@@ -1684,7 +1684,8 @@ $('sMinus').addEventListener('click',()=>{save.timerMin=Math.max(5,save.timerMin
 $('sPlus').addEventListener('click',()=>{save.timerMin=Math.min(120,save.timerMin+5);timerChanged=true;sfx.click();showSet()});
 $('sLow').addEventListener('click',()=>{save.low=!save.low;sfx.click();showSet()});
 $('sMusic').addEventListener('click',()=>{save.music=!save.music;sfx.click();showSet()});
-$('sWeb').addEventListener('click',()=>{sfx.click();openWebsite()});
+$('sWeb').addEventListener('click',()=>{sfx.click();openWebsite('home')});
+$('sPriv').addEventListener('click',()=>{sfx.click();openWebsite('privacy')});
 $('tuMore').addEventListener('click',()=>openSettings());
 for(const el of[elG,elS,elTU])el.addEventListener('click',()=>{const a=document.activeElement;if(a&&a.blur)a.blur()},true);
 $('bGarage').addEventListener('pointerdown',e=>{e.preventDefault();openGarage()});
@@ -1693,7 +1694,7 @@ function menuEls(){const root=setOpen?elS:timesUp?elTU:null;if(!root)return[];re
 function menuFocus(){document.querySelectorAll('.gfocus').forEach(e=>e.classList.remove('gfocus'));if(!gNav)return;
   if(plateOpen&&garageOpen&&!setOpen){const el=plateEls()[pNav];el.classList.add('gfocus');el.scrollIntoView({block:'nearest'});return}
   if(garageOpen&&!setOpen){const el=rowEls(gf.row)[gf.i];if(el){el.classList.add('gfocus');el.scrollIntoView({block:'nearest',inline:'nearest'})}return}
-  const els=menuEls();if(els.length){sNav=clamp(sNav,0,els.length-1);els[sNav].classList.add('gfocus')}}
+  const els=menuEls();if(els.length){sNav=clamp(sNav,0,els.length-1);els[sNav].classList.add('gfocus');els[sNav].scrollIntoView({block:'nearest'})}}
 function menuInput(a){gNav=true;
   if(setOpen||timesUp){const els=menuEls();if(!els.length)return;
     if(a==='l'||a==='u')sNav=(sNav-1+els.length)%els.length;else if(a==='r'||a==='d')sNav=(sNav+1)%els.length;
@@ -1907,16 +1908,15 @@ for(let i=0;i<AI_N;i++)spawnAI(25);
 barns.filter(b=>landOpen(b.land)).sort(()=>Math.random()-.5).slice(0,3+save.lands.length).forEach(fillBarn);
 // ---- anonymous gameplay stats ----
 // Must match the privacy policy at 2brothersgames.com/privacy.html: no names, birthdays, emails, photos,
-// voice, location, device or advertising identifiers, profiles or behavioural data. Nothing is stored on the
+// voice, location, type of device, device or advertising identifiers, profiles or behavioural data. Nothing is stored on the
 // device for stats, there is no user or device ID, and nothing is sent offline or until STATS.endpoint is set.
 // Sends Plausible-style events: {name, url, domain, props} to a Cloudflare relay (worker bts-stats in the Cloudflare
 // account) that forwards them to Plausible with a fixed IP, so Plausible never sees the player's IP or location.
 const STATS={endpoint:'https://bts-stats.erinmkunz.workers.dev/',domain:'bricktownsmash.2brothersgames.com',max:60};
 const ST={n:0,log:[],once:new Set(),areas:new Set(),smash:0,zaps:0,wins:0,bad:new Set(),t0:0};
 const stPlat=(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.buzz)?'app':'web';
-const stDev=/iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'iPad':/iPhone|iPod/.test(navigator.userAgent)?'iPhone':/Macintosh/.test(navigator.userAgent)?'Mac':'Other';
 function stat(name,props){try{if(ST.n>=STATS.max)return;ST.n++;
-  const e={name,url:'https://'+STATS.domain+'/'+stPlat,domain:STATS.domain,props:Object.assign({device:stDev},props||{})};
+  const e={name,url:'https://'+STATS.domain+'/'+stPlat,domain:STATS.domain,props:props||{}};
   ST.log.push(e);if(ST.log.length>80)ST.log.shift();
   if(!STATS.endpoint||navigator.onLine===false)return;
   fetch(STATS.endpoint,{method:'POST',mode:'no-cors',keepalive:true,credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain'},body:JSON.stringify(e)}).catch(()=>{})}catch(_){}}
