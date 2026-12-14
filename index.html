@@ -251,7 +251,7 @@ h1 span{color:var(--brick-red)}
       <div class="mtext small" id="sLeft"></div>
       <div class="srow"><span>Music</span><button id="sMusic" class="tog" type="button">On</button></div>
       <div class="srow"><span>Low sound mode</span><button id="sLow" class="tog" type="button">Off</button></div>
-      <div class="mtext small">Turns off music, sirens, the laser, horns, engine hum and roars, and softens crashes. Good for restaurants and planes.</div>
+      <div class="mtext small">Turns off music, sirens, the laser, horns, bubble pops, engine hum and roars, and softens crashes. Good for restaurants and planes.</div>
       <div class="srow"><span>Reduce motion</span><button id="sCalm" class="tog" type="button">Off</button></div>
       <div class="mtext small">Stops the screen shaking, zooming and flashing, and cars flipping. It turns on by itself if this device is set to reduce motion.</div>
       <div class="mtext small" id="sHome">Tip: open this page in Safari, tap Share, then Add to Home Screen. It then opens like an app and works without the internet.</div>
@@ -975,7 +975,7 @@ class Parts{
   spawn(o){if(this.a.length>=this.cap)this.a.shift();o.max=o.life;o.rx=o.rx||0;o.ry=o.ry||0;o.rz=o.rz||0;this.a.push(o)}
   update(dt){const a=this.a,m=this.mesh;
     for(let i=a.length-1;i>=0;i--){const p=a[i];p.life-=dt;if(p.life<=0){a[i]=a[a.length-1];a.pop();continue}
-      p.vy-=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
+      p.vy-=p.g*dt;if(p.drag){const k=Math.exp(-p.drag*dt);p.vx*=k;p.vy*=k;p.vz*=k}p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
       if(p.g>0){const fl=p.sy*.5+groundH(p.x,p.z);if(p.y<fl){p.y=fl;if(p.vy<-3){p.vy*=-.42;p.vx*=.7;p.vz*=.7;p.wx*=.6;p.wy*=.6;p.wz*=.6}else{p.vy=0;p.vx*=.86;p.vz*=.86;p.wx=p.wy=p.wz=0;p.rx*=.8;p.rz*=.8}}}
       p.rx+=p.wx*dt;p.ry+=p.wy*dt;p.rz+=p.wz*dt}
     for(let i=0;i<a.length;i++){const p=a[i];const k=Math.min(1,p.life/.35)*(p.grow?1+(p.max-p.life)*p.grow:1);
@@ -986,6 +986,12 @@ class Parts{
 const bricks=new Parts(new T.BoxGeometry(1,1,1),700);
 const rounds=new Parts(new T.CylinderGeometry(1,1,1,12),60);
 const flakes=new Parts(new T.BoxGeometry(1,1,1),260);flakes.mesh.castShadow=false;
+// Confetti for right answers: paper bits that shoot up, slow down and flutter to the ground. It flies along with the car so the driver sees it.
+const papers=new Parts(new T.BoxGeometry(1,1,1),260);papers.mesh.castShadow=false;papers.mesh.material=new T.MeshBasicMaterial();
+const PAPERC=[0xff4b4b,0xffd21f,0x29c26a,0x2a9dff,0xff5fa2,0x9b5de5,0xff8c1a,0xffffff];
+function confetti(x,y,z,n){const v=P.car||{vx:0,vz:0},w=calm?0:1;if(calm)n*=.35;
+  for(let i=0;i<n;i++){const a=rr(0,2*PI),h=rr(2,calm?7:15);papers.spawn({x:x+v.vx*.08+rr(-1,1),y:y+rr(1.5,3),z:z+v.vz*.08+rr(-1,1),vx:v.vx*.9+Math.sin(a)*h,vy:rr(8,calm?14:27),vz:v.vz*.9+Math.cos(a)*h,
+    sx:rr(.3,.55),sy:.04,sz:rr(.22,.38),col:rpick(PAPERC),life:rr(2.4,4),g:9,drag:2.4,grow:0,rx:rr(0,6),ry:rr(0,6),wx:rr(-9,9)*w,wy:rr(-5,5)*w,wz:rr(-9,9)*w})}}
 function brick(x,y,z,vx,vy,vz,sx,sy,sz,col,life,g,grow){
   bricks.spawn({x,y,z,vx,vy,vz,sx,sy,sz,col,life,g:g===undefined?28:g,grow:grow||0,wx:rr(-9,9),wy:rr(-9,9),wz:rr(-9,9),ry:rr(0,6)})}
 function sparks(x,y,z,n,col){for(let i=0;i<n;i++)brick(x,y,z,rr(-7,7),rr(2,9),rr(-7,7),.18,.18,.18,col||rpick([0xffd23f,0xff8c1a,0xffffff]),rr(.3,.7))}
@@ -1070,8 +1076,8 @@ function silence(){if(!AC)return;const t=AC.currentTime;if(engGain){engGain.gain
 function tone(type,f0,f1,dur,vol,delay){if(!AC)return;const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type;
   o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.02)}
-function noise(dur,vol,f0,f1){if(!AC)return;const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;s.loop=true;
-  f.type='lowpass';f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);
+function noise(dur,vol,f0,f1,delay,type){if(!AC)return;const t=AC.currentTime+(delay||0),s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;s.loop=true;
+  f.type=type||'lowpass';f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+dur+.02)}
 /* ---------- background music: a short cheerful tune, made in code ---------- */
 // Plays while driving. Grown-up settings can switch it off (save.music); low sound mode, the grown-up
@@ -1089,7 +1095,7 @@ function mtick(t){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC
 function musicTick(){if(!AC||!master||AC.state!=='running')return;
   if(!MUS.gain){MUS.gain=AC.createGain();MUS.gain.gain.value=0;MUS.gain.connect(master)}
   const t=AC.currentTime,want=started&&save.music&&!save.low&&!timesUp&&!setOpen;
-  const lvl=want?(('speechSynthesis' in window&&speechSynthesis.speaking)?.22:.7):0;
+  const lvl=want?(('speechSynthesis' in window&&speechSynthesis.speaking)?.28:.95):0;
   if(lvl!==MUS.lvl){MUS.gain.gain.setTargetAtTime(lvl,t,.3);MUS.lvl=lvl}
   if(!want){MUS.step=0;MUS.next=0;return}
   const e=60/MUS.bpm/2;if(MUS.next<t)MUS.next=t+.1;
@@ -1125,6 +1131,10 @@ const sfx={
   boing(){tone('sine',180,720,.3,.3*LOUD());tone('triangle',360,1200,.26,.14*LOUD(),.05)},
   rumble(){noise(1.6,.34*LOUD(),300,90);tone('sine',70,42,1.4,.3*LOUD())},
   land2(){[392,523,659,784,1047].forEach((f,i)=>tone('triangle',f,f,.2,.16,i*.11));noise(2.2,.22*LOUD(),260,900)},
+  pop(){if(save.low)return;tone('sine',420,1500,.06,.42);noise(.035,.3,6000,2500)},
+  // party popper: a bang, a puff of air, then paper bits fluttering down
+  popper(){if(save.low)return;noise(.09,.6,8000,900,.07);tone('sine',300,70,.13,.4,.07);noise(.5,.28,5200,700,.1);
+    tone('triangle',500,1500,.22,.16,.1);for(let i=0;i<12;i++)noise(.03,rr(.05,.13),4500,6000,.25+i*.07+rr(0,.05),'highpass')},
   poof(){noise(.35,.3*LOUD(),3000,400);[523,784,1047].forEach((f,i)=>tone('square',f,f,.08,.1,i*.05))}
 };
 
@@ -1810,13 +1820,13 @@ function ensureTargets(name){const have=nearCol(name,90),used=[];
   for(let n=have;n<2;n++){const s=lspot(25,65,used);if(!s)break;used.push(s);const side=Math.random()<.5?-1:1,ox=Math.cos(s.h)*5.5*side,oz=-Math.sin(s.h)*5.5*side;
     const c=makeCar(rpick(['sedan','sedan','pickup','sports']),LCOL[name][0],s.x+ox,s.z+oz,s.h);c.learn=true;c.used=true;puff(c.x,1,c.z,0xffffff,4)}}
 function learnWin(x,y,z){ST.wins++;sfx.trick();toast(rpick(['Great job!','You got it!','Super!','Well done!','Yay!']));lsay(rpick(['Great job!','You got it!','Super!','Well done!']));
-  for(let i=0;i<40;i++)brick(x,y+1.5,z,rr(-9,9),rr(7,15),rr(-9,9),.3,.3,.3,_c.setHSL(Math.random(),.9,.6).getHex(),rr(1.2,2.4));
+  confetti(x,y,z,130);sfx.popper();
   dropCoins(x,y,z,5);save.learnStars=(save.learnStars|0)+1;if(save.learnStars%4===0&&(save.learnLvl|0)<3)save.learnLvl=(save.learnLvl|0)+1;saveDirty=true;hudDirty=true;
   clearBubs();L.task=null;L.next=time+2.4;elL.hidden=true}
-function learnPick(b){const t=L.task;if(!t)return;
-  if(t.k==='spell'){if(b.val===t.word[t.got]){t.got++;b.on=false;b.sp.visible=false;sparks(b.x,3,b.z,14,0xffd23f);sfx.coin();
-      if(t.got>=t.word.length){lsay(t.word.toLowerCase());learnWin(b.x,0,b.z)}else{if(!t.word.slice(t.got).includes(b.val))for(const o of lb)if(o.on&&o.val===b.val){o.on=false;o.sp.visible=false}lsay(t.word[t.got]);showTask()}return}}
-  else if(b.val===t.ans){learnWin(b.x,0,b.z);return}
+function learnPick(b){const t=L.task;if(!t)return;sfx.pop();const by=hillH(b.x,b.z);
+  if(t.k==='spell'){if(b.val===t.word[t.got]){t.got++;b.on=false;b.sp.visible=false;sfx.coin();
+      if(t.got>=t.word.length){lsay(t.word.toLowerCase());learnWin(b.x,by,b.z)}else{confetti(b.x,by,b.z,60);sfx.popper();if(!t.word.slice(t.got).includes(b.val))for(const o of lb)if(o.on&&o.val===b.val){o.on=false;o.sp.visible=false}lsay(t.word[t.got]);showTask()}return}}
+  else if(b.val===t.ans){learnWin(b.x,by,b.z);return}
   b.cool=1.2;b.wob=.7;sfx.nope();lsay('Try again!')}
 function learnHit(c){const t=L.task;if(!save.learn||!t||t.k!=='color'||!c||c===P.car)return;if(LCOL[t.col].includes(c.col))learnWin(c.x,c.y,c.z)}
 function setLearn(on){statOnce('Learn and play',{on:on?'on':'off'});save.learn=!!on;saveDirty=true;persist();sfx.click();
@@ -1897,7 +1907,7 @@ function update(dt){
   if(plateCar!==P.car)setPlate(P.car);
   updateBolts(dt);updateBoxes(dt);updateMons(dt);updateBarns(dt);updateLands(dt);updateLearn(dt);bricks.update(dt);rounds.update(dt);updateCoins(dt);
   if(snowK>.05){let n=snowK*(calm?20:70)*dt;while(n>0){if(n>=1||Math.random()<n)flakes.spawn({x:camera.position.x+rr(-35,35),y:camera.position.y+rr(3,18),z:camera.position.z+rr(-35,35),vx:rr(-.6,.6),vy:rr(-3.4,-2.4),vz:rr(-.6,.6),sx:.2,sy:.2,sz:.2,col:0xffffff,life:5,g:0,grow:0,wx:2,wy:2,wz:2});n--}}
-  flakes.update(dt);
+  flakes.update(dt);papers.update(dt);
   if(coinCount!==save.coins){save.coins=coinCount;saveDirty=true}
   if(save.timerOn&&started){save.timerUsed+=dt;saveDirty=true;const left=save.timerMin*60-save.timerUsed,mins=Math.ceil(Math.max(0,left)/60);
     if(mins!==lastMins){lastMins=mins;hudDirty=true}if(left<=60&&left>0&&!warned){warned=true;toast('1 minute left!')}if(left<=0)showTimesUp()}
@@ -1969,7 +1979,7 @@ function startGame(){if(started||setOpen)return;started=true;ST.t0=time;stat('Pl
 $('go').addEventListener('click',startGame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persist();if(AC){if(document.hidden)AC.suspend();else if(started)AC.resume()}});
 window.addEventListener('pointerdown',()=>{if(started&&AC&&AC.state!=='running')AC.resume()});
-window.__game={get calm(){return calm},get shake(){return shake},startTrick,LANDS,setLand,raiseLand,goLand,hillH,VOL,camera,scene,renderer,pickLand,pickPat,pickBoost,setTab,PATS,landOf,inMap,bumpH,get boostCd(){return boostCd},get gTab(){return gTab},MUS,ST,STATS,stSummary,stArea,P,cars,props,coins,inp,get started(){return started},startGame,explode,groundH,step:update,mystery,mons,barns,save,CT,giveCar,openGarage,openSettings,closeSettings,openBarn,zap,ramps,setLearn,L,lb,learnHit,newTask,
+window.__game={sfx,papers,get calm(){return calm},get shake(){return shake},startTrick,LANDS,setLand,raiseLand,goLand,hillH,VOL,camera,scene,renderer,pickLand,pickPat,pickBoost,setTab,PATS,landOf,inMap,bumpH,get boostCd(){return boostCd},get gTab(){return gTab},MUS,ST,STATS,stSummary,stArea,P,cars,props,coins,inp,get started(){return started},startGame,explode,groundH,step:update,mystery,mons,barns,save,CT,giveCar,openGarage,openSettings,closeSettings,openBarn,zap,ramps,setLearn,L,lb,learnHit,newTask,
   get coinCount(){return coinCount},set coinCount(v){coinCount=v},get timesUp(){return timesUp},get garageOpen(){return garageOpen},get setOpen(){return setOpen}};
 requestAnimationFrame(frame);
 if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
