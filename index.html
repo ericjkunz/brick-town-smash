@@ -84,12 +84,12 @@ body.touch:not(.pad) #boostPill{display:none}
 #gtabs{display:flex;gap:10px}
 .gtab{width:84px;height:52px;border:3px solid var(--ink);border-radius:14px;background:#e9e9ee;box-shadow:0 4px 0 var(--ink);font-size:28px;line-height:1;padding:0;cursor:pointer}
 .gtab.sel{background:var(--brick-yellow);transform:translateY(-3px);box-shadow:0 7px 0 var(--ink)}
-#glands{gap:14px}
+#glands,#gups{gap:14px}#gups{justify-content:center}#gups .gland{flex:1 1 0;min-width:0;max-width:240px}
+.gland .ic.up{font-size:min(46px,7vw);line-height:1.5;letter-spacing:-.12em;white-space:nowrap}.gland .sp{font-size:18px;font-weight:600;line-height:1.25;white-space:nowrap}
 .gland{flex:1 0 142px;max-width:190px;border:4px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font:700 21px/1.05 var(--font-display);color:var(--ink);cursor:pointer}
 .gland .ic{font-size:70px;line-height:1.1}.gland .price{font-size:24px;min-height:30px}.gland .price i{width:20px;height:20px}
 .gland.locked .ic{opacity:.85}.gland.poor .price{opacity:.6}
 .gland.own{border-color:var(--ink);outline:0}.gland .ok{background:var(--brick-green);border:3px solid var(--ink);border-radius:999px;padding:3px 14px;font-size:18px}
-.lv{display:flex;gap:5px}.lv u{width:15px;height:15px;border-radius:50%;border:3px solid var(--ink);background:var(--paper)}.lv u.on{background:var(--brick-yellow)}
 #gclose{width:52px;height:52px;border-radius:50%;border:3px solid var(--ink);background:var(--brick-red);color:var(--paper);font:700 24px/1 var(--font-display);box-shadow:0 4px 0 var(--ink);cursor:pointer}
 .grow{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:6px 6px 12px;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .grow::-webkit-scrollbar{display:none}
@@ -174,6 +174,8 @@ body.calm #learn,body.calm #hpfill{transition:none}
 .sbtn.wide{padding:0 22px}#blogo{width:230px;max-width:100%;height:auto;align-self:center;flex:none;margin-top:8px}#sWeb,#sPriv{font-size:18px}
 .step{display:flex;align-items:center;gap:12px}.step b{min-width:44px;text-align:center;font-size:26px;font-variant-numeric:tabular-nums}
 @media (max-height:430px){.mcard{gap:7px;padding:10px 16px;font-size:18px}.sbtn,.tog,.xbtn{min-height:44px}.xbtn{width:44px;min-width:44px}}
+@media (orientation:portrait) and (max-width:700px){#gups{flex-direction:column;gap:12px}#gups .gland{flex:none;width:100%;max-width:none;display:grid;grid-template-columns:78px 1fr auto;gap:2px 8px;align-items:center;justify-items:start;padding:8px 12px;text-align:left}
+  #gups .ic{font-size:30px;grid-row:1/3}#gups .price{grid-column:3;grid-row:1/3;white-space:nowrap;font-size:20px}#gups .sp{grid-column:2;font-size:16px}}
 @media (orientation:portrait) and (max-width:700px){#gtop{flex-wrap:wrap}#gtabs{order:3;width:100%;justify-content:center}}
 body.pad #touch{display:none}
 body:not(.touch) #touch{display:none}
@@ -225,11 +227,12 @@ h1 span{color:var(--brick-red)}
 
 <div id="garage" hidden>
   <div id="gcard">
-    <div id="gtop"><div class="pill"><span class="dot"></span><span id="gcoins">0</span></div><div id="gtabs"><button type="button" class="gtab" aria-label="Cars">🚗</button><button type="button" class="gtab" aria-label="Patterns">🎨</button><button type="button" class="gtab" aria-label="Map and boost">🗺️</button></div><div class="step"><button id="glearn" class="sbtn" type="button" aria-label="Learn and play">📚</button><button id="gset" class="sbtn" type="button" aria-label="Settings">⚙️</button><button id="gclose" type="button" aria-label="Close">✕</button></div></div>
+    <div id="gtop"><div class="pill"><span class="dot"></span><span id="gcoins">0</span></div><div id="gtabs"><button type="button" class="gtab" aria-label="Cars">🚗</button><button type="button" class="gtab" aria-label="Patterns">🎨</button><button type="button" class="gtab" aria-label="Map">🗺️</button><button type="button" class="gtab" aria-label="Upgrades">⚡</button></div><div class="step"><button id="glearn" class="sbtn" type="button" aria-label="Learn and play">📚</button><button id="gset" class="sbtn" type="button" aria-label="Settings">⚙️</button><button id="gclose" type="button" aria-label="Close">✕</button></div></div>
     <div id="gcars" class="grow"></div>
     <div id="gpats" class="grow" hidden></div>
     <div id="gcols" class="grow"></div>
     <div id="glands" class="grow" hidden></div>
+    <div id="gups" class="grow" hidden></div>
     <div id="gbot"><button id="gplate" type="button" aria-label="Change license plate"><canvas width="512" height="224"></canvas><span>✏️</span></button><button id="gdrive" type="button">Drive!</button></div>
   </div>
   <div id="pcard" hidden>
@@ -852,7 +855,8 @@ function syncCar(c,dt){const g=c.g;g.position.set(c.x,c.y,c.z);g.rotation.y=c.he
 function removeCar(c){c.dead=true;scene.remove(c.g);const i=cars.indexOf(c);if(i>=0)cars.splice(i,1)}
 
 function carStep(c,thr,steerIn,hb,dt){
-  const t=c.t,bst=c.boostT>0;if(bst){c.boostT-=dt;thr=1;hb=false}
+  const t=c.t,bst=c.boostT>0;if(bst&&thr<0){c.boostT=0;if(c===P.car)boostCd=Math.min(boostCd,BOOST[save.boost].r)} // braking stops a boost
+  else if(bst){c.boostT-=dt;thr=1;hb=false}
   {const ix=c.x-ICE.x,iz=c.z-ICE.z,lx=c.x-LAGOON.x,lz=c.z-LAGOON.z;c.ice=ix*ix+iz*iz<ICE.r*ICE.r;c.wet=lx*lx+lz*lz<LAGOON.r*LAGOON.r}
   c.steer+=(steerIn-c.steer)*Math.min(1,dt*9);
   let sh=Math.sin(c.heading),ch=Math.cos(c.heading);
@@ -860,13 +864,13 @@ function carStep(c,thr,steerIn,hb,dt){
   if(c.grounded){const sp=Math.abs(vf);
     c.heading-=c.steer*(2.7-1.35*clamp(sp/t.max,0,1))*clamp(sp/5,0,1)*(vf<0?-1:1)*dt;
     sh=Math.sin(c.heading);ch=Math.cos(c.heading)}
-  vf=c.vx*sh+c.vz*ch;let vl=-c.vx*ch+c.vz*sh;
+  vf=c.vx*sh+c.vz*ch;const v0=vf;let vl=-c.vx*ch+c.vz*sh;
   if(c.grounded){
     if(thr>0)vf+=(vf<0?t.acc*2.5:bst?Math.max(60,t.acc*2.5):t.acc*(1-clamp(vf/t.max,0,1)*.55))*thr*dt;
     else if(thr<0){if(vf>.5)vf=Math.max(0,vf+thr*40*dt);else vf+=thr*t.acc*.8*dt}
     vf-=vf*(thr===0?.7:.1)*dt;if(hb)vf-=vf*Math.min(1,4*dt);
     if(c.wet)vf-=vf*1.4*dt;
-    const top=bst?Math.min(62,t.max*1.6):t.max;if(vf>top)vf=Math.max(top,vf-28*dt);vf=Math.max(vf,-t.max*.38);
+    const top=bst?Math.min(70,t.max*2):t.max;if(vf>top)vf=Math.max(top,(bst?v0:vf)-28*dt);vf=Math.max(vf,-t.max*.38);
     vl*=Math.exp(-(hb?2.2:c.ice?1.1:7)*dt);
   }
   c.vf=vf;
@@ -1047,7 +1051,7 @@ function prize(m,swap){statOnce('Mystery box');
   const types=BASE.concat(save.own);let type;do{type=rpick(types)}while(P.car&&type===P.car.type);
   const col=CT[type].special?SPCOL[type]:new T.Color().setHSL(Math.random(),.82,.55).getHex();let c;
   if(swap&&P.car){const o=P.car;c=makeCar(type,col,o.x,o.z,o.heading);c.y=o.y;c.vy=o.vy;c.grounded=o.grounded;
-    const k=Math.min(1,c.t.max/Math.max(1,Math.hypot(o.vx,o.vz)));c.vx=o.vx*k;c.vz=o.vz*k;removeCar(o);c.parked=false;c.used=true;P.car=c}
+    const k=Math.min(1,c.t.max/Math.max(1,Math.hypot(o.vx,o.vz)));c.vx=o.vx*k;c.vz=o.vz*k;c.boostT=o.boostT;removeCar(o);c.parked=false;c.used=true;P.car=c}
   else{c=makeCar(type,col,m.x,m.z,P.face);if(!P.car&&Math.hypot(P.x-m.x,P.z-m.z)<4)enterCar(c)}
   flash(c.x,c.y+1.5,c.z,6);
   for(let i=0;i<36;i++)brick(c.x+rr(-1,1),c.y+rr(1,3),c.z+rr(-1,1),rr(-9,9),rr(6,16),rr(-9,9),.3,.3,.3,_c.setHSL(Math.random(),.9,.6).getHex(),rr(1.5,3));
@@ -1167,7 +1171,7 @@ function smashProp(p,vx,vz,mine){p.alive=false;p.mesh.visible=false;p.respawn=ti
   if(mine){if(coins.length<COINMAX-20&&Math.random()<.6)dropCoins(p.x,p.y,p.z,p.type==='crates'?3:1)}}
 function wallHit(c,imp){if(imp<6||c.hitCd>0)return;c.hitCd=.25;const d=dist2P(c.x,c.z),sh=Math.sin(c.heading),ch=Math.cos(c.heading);
   sfx.crash(imp/30,d);sparks(c.x+sh*c.t.L/2,c.y+.8,c.z+ch*c.t.L/2,6);
-  if(c===P.car){buzz(imp>13?'medium':'light');shake=Math.max(shake,imp*.022);if(imp>13)damage(c,(imp-13)*(c.boostT>0?.5:2.6))}}
+  if(c===P.car){buzz(imp>13?'medium':'light');shake=Math.max(shake,imp*.022);if(imp>13)damage(c,(imp-13)*(c.boostT>0?.15:2.6))}}
 function carCar(){
   for(let i=0;i<cars.length;i++){const a=cars[i];for(let j=i+1;j<cars.length;j++){const b=cars[j];
     const dx=a.x-b.x,dz=a.z-b.z,lim=(a.t.L+b.t.L)/2+1.5;if(dx*dx+dz*dz>lim*lim||Math.abs(a.y-b.y)>1.7)continue;
@@ -1183,7 +1187,7 @@ function carCar(){
       sfx.crash(hit/26,d);sparks(hx,1,hz,pl?10:4);if(pl){shake=Math.max(shake,hit*.025);buzz(hit>15?'heavy':'medium')}
       const base=Math.max(0,hit-6)*7*(pl?1:.2);
       let da=base*clamp(b.t.mass/a.t.mass,.4,2.6),db=base*clamp(a.t.mass/b.t.mass,.4,2.6);
-      if(a===P.car)da*=a.boostT>0?.06:.28;if(b===P.car)db*=b.boostT>0?.06:.28;
+      if(a===P.car)da*=a.boostT>0?.02:.28;if(b===P.car)db*=b.boostT>0?.02:.28;
       if(da>0)damage(a,da);if(db>0&&!b.dead)damage(b,db);
       if(a.dead){i--;break}}}}}
 function carProps(c){const sp=Math.hypot(c.vx,c.vz);if(sp<1.5)return;const sh=Math.sin(c.heading),ch=Math.cos(c.heading);
@@ -1401,10 +1405,11 @@ function updateLands(dt){const px=P.car?P.car.x:P.x,pz=P.car?P.car.z:P.z;let nea
 for(const k of LANDK)setLand(k,save.lands.includes(k));
 
 /* ---------- boost: a short burst of speed, bought and powered up in the garage ---------- */
-const BOOST=[{d:0,r:1},{d:1.1,r:6},{d:1.7,r:5},{d:2.4,r:4}],BPRICE=[100,200,300];
-let boostCd=0,boostTot=1;
+// d: seconds a boost lasts, r: seconds until it is ready again. Each upgrade lasts longer and comes back faster.
+const BOOST=[{d:0,r:1},{d:2.5,r:6},{d:3.5,r:4.5},{d:5,r:3}],BPRICE=[100,200,300],BNAME=['Boost','Big boost','Mega boost'];
+let boostCd=0;
 function updateBoost(dt){if(boostCd>0)boostCd-=dt;const c=P.car;if(!c)return;
-  if(inp.boost&&save.boost&&boostCd<=0){const b=BOOST[save.boost];c.boostT=b.d;boostCd=boostTot=b.d+b.r;sfx.boost();buzz('medium');shake=Math.max(shake,.15)}
+  if(inp.boost&&save.boost&&boostCd<=0){const b=BOOST[save.boost];c.boostT=b.d;boostCd=b.d+b.r;sfx.boost();buzz('medium');shake=Math.max(shake,.15)}
   if(c.boostT>0){const sh=Math.sin(c.heading),ch=Math.cos(c.heading);for(let i=0;i<2;i++){const o=rr(-.8,.8);brick(c.x-sh*(c.t.L/2+.3)+ch*o,c.y+c.def.ride+.3,c.z-ch*(c.t.L/2+.3)-sh*o,c.vx*.4-sh*8+rr(-2,2),rr(0,4),c.vz*.4-ch*8+rr(-2,2),.36,.36,.36,_c.setHSL((time*1.6+i*.1)%1,.95,.6).getHex(),rr(.35,.7),6)}}}
 
 /* laser bolts */
@@ -1556,7 +1561,8 @@ function updateHud(dt){
   if(mode!==lastMode){lastMode=mode;bGas.hidden=mode!=='car';bBrake.hidden=mode!=='car';bJump.hidden=mode==='car';bAct.hidden=mode==='foot';bAct.textContent=mode==='car'?'Out':'Get in';
     if(mode==='near'&&!isTouch)showHint(padSeen?'Press Y to get in':'Press E to get in',3);hudDirty=true}
   const sir=started&&P.car&&P.car.t.siren?(P.car.sirenOn?2:1):0;if(sir!==lastSir){lastSir=sir;bSiren.hidden=!sir;bSiren.classList.toggle('lit',sir===2)}
-  const bq=started&&P.car&&save.boost?1+Math.round(40*(1-clamp(boostCd/boostTot,0,1))):0;
+  // the ⚡ button empties while boosting, then fills up again
+  const bd=BOOST[save.boost],bq=started&&P.car&&save.boost?1+(P.car.boostT>0?Math.min(39,Math.round(40*P.car.boostT/bd.d)):boostCd>0?Math.min(39,Math.round(40*(1-clamp(boostCd/bd.r,0,1)))):40):0;
   if(bq!==lastB){lastB=bq;bBoost.hidden=elBP.hidden=!bq;const v=(bq-1)*2.5+'%';bBoost.style.setProperty('--p',v);elBP.style.setProperty('--p',v);bBoost.classList.toggle('full',bq===41)}
   if(!hudDirty)return;hudDirty=false;
   elCoins.textContent=coinCount;elSm.textContent=smashCount;elFinds.textContent=save.own.length+'/'+SPECIALS.length;
@@ -1573,8 +1579,8 @@ const colPrice=c=>{const f=ALLCOLS.find(a=>a[0]===c);return f?f[1]:0};
 const ownCol=c=>!colPrice(c)||save.cols.includes(c);
 const ownPat=p=>{const f=PATS.find(a=>a[0]===p);return !!f&&(!f[1]||save.pats.includes(p))};
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
-const elG=$('garage'),elGC=$('gcars'),elGK=$('gcols'),elGD=$('gdrive'),elGCo=$('gcoins'),elGX=$('gclose'),elGS=$('gset'),elGP=$('gpats'),elGL=$('glands'),elGT=[...document.querySelectorAll('.gtab')];
-const GTABS=['cars','pats','map'],SHOP=['boost',...LANDK];let gTab='cars';
+const elG=$('garage'),elGC=$('gcars'),elGK=$('gcols'),elGD=$('gdrive'),elGCo=$('gcoins'),elGX=$('gclose'),elGS=$('gset'),elGP=$('gpats'),elGL=$('glands'),elGU=$('gups'),elGT=[...document.querySelectorAll('.gtab')];
+const GTABS=['cars','pats','map','ups'],SHOP=LANDK;let gTab='cars';
 let garageOpen=false,gNav=false,gs={car:'sedan',col:0xe23b3b,pat:'none'},gf={row:1,i:0},sNav=0;
 let thumbRT=null,thumbScene,thumbCam,thumbCtx,thumbBuf;const thumbCache={},TW=208,TH=144;
 function thumb(type,col,pat){const key=type+'|'+col+'|'+pat;if(thumbCache[key])return thumbCache[key];
@@ -1598,19 +1604,24 @@ function buildGarage(){
   PATS.forEach(([k,p],i)=>{const b=document.createElement('button');b.type='button';b.className='gcar';b.setAttribute('aria-label',k==='none'?'Plain':k);
     const img=document.createElement('img');img.alt='';img.draggable=false;b.appendChild(img);const pr=document.createElement('span');pr.className='price';b.appendChild(pr);
     b.addEventListener('click',()=>{gf={row:1,i};pickPat(k)});elGP.appendChild(b)});
-  SHOP.forEach((k,i)=>{const b=document.createElement('button'),l=LANDS[k];b.type='button';b.className='gland';b.style.background=l?l.bg:'#fff1a8';
-    b.innerHTML='<span class="ic">'+(l?l.icon:'⚡')+'</span><span>'+(l?l.name:'Boost')+'</span>'+(l?'':'<span class="lv"><u></u><u></u><u></u></span>')+'<span class="price"></span>';
-    b.addEventListener('click',()=>{gf={row:1,i};l?pickLand(k):pickBoost()});elGL.appendChild(b)});
+  SHOP.forEach((k,i)=>{const b=document.createElement('button'),l=LANDS[k];b.type='button';b.className='gland';b.style.background=l.bg;
+    b.innerHTML='<span class="ic">'+l.icon+'</span><span>'+l.name+'</span><span class="price"></span>';
+    b.addEventListener('click',()=>{gf={row:1,i};pickLand(k)});elGL.appendChild(b)});
+  BNAME.forEach((nm,i)=>{const b=document.createElement('button'),o=BOOST[i+1];b.type='button';b.className='gland';b.style.background=['#fff1a8','#ffd98a','#ffc2dd'][i];
+    b.innerHTML='<span class="ic up">'+'⚡'.repeat(i+1)+'</span><span>'+nm+'</span><span class="sp">Lasts '+o.d+' sec<br>Ready in '+o.r+' sec</span><span class="price"></span>';
+    b.addEventListener('click',()=>{gf={row:1,i};pickBoost(i)});elGU.appendChild(b)});
   elGT.forEach((b,i)=>b.addEventListener('click',()=>{sfx.click();gf={row:0,i};setTab(GTABS[i])}));
   $('gplate').addEventListener('click',openPlate);elGD.addEventListener('click',()=>closeGarage(true));elGX.addEventListener('click',()=>closeGarage(false));elGS.addEventListener('click',()=>openSettings('garage'));$('glearn').addEventListener('click',()=>setLearn(!save.learn));}
 function setTab(t){gTab=t;refreshGarage()}
 function refreshGarage(){elGCo.textContent=coinCount;
-  elGT.forEach((b,i)=>b.classList.toggle('sel',GTABS[i]===gTab));elGC.hidden=gTab!=='cars';elGP.hidden=gTab!=='pats';elGK.hidden=gTab==='map';elGL.hidden=gTab!=='map';
+  elGT.forEach((b,i)=>b.classList.toggle('sel',GTABS[i]===gTab));elGC.hidden=gTab!=='cars';elGP.hidden=gTab!=='pats';elGK.hidden=gTab==='map'||gTab==='ups';elGL.hidden=gTab!=='map';elGU.hidden=gTab!=='ups';
   if(gTab==='pats')[...elGP.children].forEach((b,i)=>{const [k,p]=PATS[i],own=ownPat(k),key=gs.car+'|'+gs.col;b.classList.toggle('sel',gs.pat===k);b.classList.toggle('locked',!own);b.classList.toggle('poor',!own&&coinCount<p);
     b.lastChild.innerHTML=own?'':'<i></i>'+p;if(b.firstChild.dataset.k!==key){b.firstChild.src=thumb(gs.car,gs.col,k);b.firstChild.dataset.k=key}});
-  if(gTab==='map')[...elGL.children].forEach((b,i)=>{const k=SHOP[i],l=LANDS[k],own=l?save.lands.includes(k):save.boost>=3,pr=l?l.price:BPRICE[save.boost];
-    b.classList.toggle('own',own);b.classList.toggle('locked',l?!own:!save.boost);b.classList.toggle('poor',!own&&coinCount<pr);b.lastChild.innerHTML=own?'<span class="ok">'+(l?'Go!':'✓')+'</span>':'<i></i>'+pr;
-    if(!l)b.querySelectorAll('u').forEach((u,j)=>u.classList.toggle('on',j<save.boost))});
+  if(gTab==='map')[...elGL.children].forEach((b,i)=>{const k=SHOP[i],l=LANDS[k],own=save.lands.includes(k);
+    b.classList.toggle('own',own);b.classList.toggle('locked',!own);b.classList.toggle('poor',!own&&coinCount<l.price);b.lastChild.innerHTML=own?'<span class="ok">Go!</span>':'<i></i>'+l.price});
+  // boosts are bought in order, so the later ones show a padlock until it is their turn
+  if(gTab==='ups')[...elGU.children].forEach((b,i)=>{const own=i<save.boost,next=i===save.boost;
+    b.classList.toggle('own',own);b.classList.toggle('locked',!own);b.classList.toggle('poor',!own&&(!next||coinCount<BPRICE[i]));b.lastChild.innerHTML=own?'<span class="ok">✓</span>':(next?'':'🔒 ')+'<i></i>'+BPRICE[i]});
   if(gTab==='cars')[...elGC.children].forEach((b,i)=>{const t=ALLCARS[i],own=owns(t),pr=CT[t].price||0;b.classList.toggle('sel',gs.car===t);b.classList.toggle('locked',!own);b.classList.toggle('poor',!own&&coinCount<pr);
     b.lastChild.innerHTML=own?'':'<i></i>'+pr;const key=t+'|'+gs.col+'|'+gs.pat;if(b.firstChild.dataset.k!==key){b.firstChild.src=thumb(t,gs.col,gs.pat);b.firstChild.dataset.k=key}});
   [...elGK.children].forEach((b,i)=>{const [c,p]=ALLCOLS[i],own=ownCol(c);b.classList.toggle('sel',gs.col===c);b.classList.toggle('locked',!own);b.classList.toggle('poor',!own&&coinCount<p);b.lastChild.innerHTML=own?'':'<i></i>'+p});
@@ -1627,16 +1638,16 @@ function pickPat(k){const el=elGP.children[PATS.findIndex(a=>a[0]===k)],p=PATS.f
   if(ownPat(k)){gs.pat=k;sfx.click()}
   else if(coinCount>=p){coinCount-=p;save.pats.push(k);gs.pat=k;sfx.prize();saveDirty=true;hudDirty=true}
   else{nope(el);return}refreshGarage()}
-function pickBoost(){const p=BPRICE[save.boost];if(save.boost>=3){sfx.click();return}
-  if(coinCount<p){nope(elGL.children[0]);return}
+function pickBoost(i){const p=BPRICE[i];if(i<save.boost){sfx.click();return}
+  if(i>save.boost||coinCount<p){nope(elGU.children[i]);return}
   coinCount-=p;save.boost++;boostCd=0;sfx.prize();saveDirty=true;hudDirty=true;refreshGarage();
   if(save.boost===1)showHint(isTouch&&!padSeen?'Tap ⚡ to boost':padSeen?'Press RB to boost':'Press B to boost',7)}
 function pickLand(k){const l=LANDS[k];if(l.rise>=0)return;
   if(save.lands.includes(k)){sfx.click();closeGarage(false);goLand(k);toast(l.name+'!');return}
   if(coinCount<l.price){nope(elGL.children[SHOP.indexOf(k)]);return}
   coinCount-=l.price;save.coins=coinCount;save.lands.push(k);saveDirty=true;hudDirty=true;persist();closeGarage(false);goLand(k);raiseLand(k)}
-const rowEls=r=>r===0?[...elGT,$('glearn'),elGS,elGX]:r===1?[...(gTab==='cars'?elGC:gTab==='pats'?elGP:elGL).children]:r===2?[...elGK.children]:[$('gplate'),elGD];
-function gMove(dr,di){if(dr){gf.row=clamp(gf.row+dr,0,3);if(gTab==='map'&&gf.row===2)gf.row+=dr;gf.i=gf.row===1?(gTab==='cars'?ALLCARS.indexOf(gs.car):gTab==='pats'?PATS.findIndex(a=>a[0]===gs.pat):0):gf.row===2?Math.max(0,ALLCOLS.findIndex(a=>a[0]===gs.col)):gf.row===0?GTABS.indexOf(gTab):1}
+const rowEls=r=>r===0?[...elGT,$('glearn'),elGS,elGX]:r===1?[...(gTab==='cars'?elGC:gTab==='pats'?elGP:gTab==='ups'?elGU:elGL).children]:r===2?[...elGK.children]:[$('gplate'),elGD];
+function gMove(dr,di){if(dr){gf.row=clamp(gf.row+dr,0,3);if((gTab==='map'||gTab==='ups')&&gf.row===2)gf.row+=dr;gf.i=gf.row===1?(gTab==='cars'?ALLCARS.indexOf(gs.car):gTab==='pats'?PATS.findIndex(a=>a[0]===gs.pat):gTab==='ups'?Math.min(2,save.boost):0):gf.row===2?Math.max(0,ALLCOLS.findIndex(a=>a[0]===gs.col)):gf.row===0?GTABS.indexOf(gTab):1}
   else gf.i=clamp(gf.i+di,0,rowEls(gf.row).length-1);menuFocus()}
 function gPress(){const el=rowEls(gf.row)[gf.i];if(el)el.click()}
 let gpPrev={a:true,b:true,dir:''},gRep=0;
@@ -1804,7 +1815,8 @@ function newTask(){const lvl=clamp(save.learnLvl|0,0,3);
   else if(k==='sub'){const m=[5,6,10,20][lvl],a=ri(2,m),b=ri(1,a-1);t.ans=String(a-b);t.q=`What is <span class="lq">${a} − ${b}</span>?`;t.say=`What is ${a} take away ${b}?`;setBubs(shuffle(numOpts(a-b,0,m,6).concat([t.ans,t.ans])))}
   else if(k==='spell'){const pool=LWORDS.filter(w=>lvl>=2||w[0].length===3),w=rpick(pool);t.word=w[0];t.emo=w[1];
     const extra=[];while(extra.length<4){const c=String.fromCharCode(65+ri(0,25));if(!t.word.includes(c)&&!extra.includes(c))extra.push(c)}
-    t.say=`Spell ${t.word.toLowerCase()}. ${t.word.split('').join(', ')}.`;setBubs(shuffle(t.word.split('').concat(t.word.split(''),extra)))}
+    t.say=`Spell ${t.word.toLowerCase()}. ${t.word.toLowerCase().split('').join(', ')}.`; // small letters: the voice says "capital S" for a big one
+    setBubs(shuffle(t.word.split('').concat(t.word.split(''),extra)))}
   else if(k==='word'){const pool=LWORDS.filter(w=>lvl>=2||w[0].length===3),w=rpick(pool),others=shuffle(pool.filter(o=>o!==w)).slice(0,lvl>=1?5:4);
     t.ans=w[0];t.q=`Find the word for <span class="lemo">${w[1]}</span>`;t.say='Find the word that goes with the picture';setBubs(shuffle([w[0],w[0],...others.map(o=>o[0])]))}
   else{const name=rpick(Object.keys(LCOL));t.col=name;t.q=`Smash a <b class="lsw" style="background:${hex(LCOL[name][0])}"></b> ${name} car`;t.say=`Smash into a ${name} car!`;clearBubs();ensureTargets(name)}
@@ -1825,7 +1837,7 @@ function learnWin(x,y,z){ST.wins++;sfx.trick();toast(rpick(['Great job!','You go
   clearBubs();L.task=null;L.next=time+2.4;elL.hidden=true}
 function learnPick(b){const t=L.task;if(!t)return;sfx.pop();const by=hillH(b.x,b.z);
   if(t.k==='spell'){if(b.val===t.word[t.got]){t.got++;b.on=false;b.sp.visible=false;sfx.coin();
-      if(t.got>=t.word.length){lsay(t.word.toLowerCase());learnWin(b.x,by,b.z)}else{confetti(b.x,by,b.z,60);sfx.popper();if(!t.word.slice(t.got).includes(b.val))for(const o of lb)if(o.on&&o.val===b.val){o.on=false;o.sp.visible=false}lsay(t.word[t.got]);showTask()}return}}
+      if(t.got>=t.word.length){lsay(t.word.toLowerCase());learnWin(b.x,by,b.z)}else{confetti(b.x,by,b.z,60);sfx.popper();if(!t.word.slice(t.got).includes(b.val))for(const o of lb)if(o.on&&o.val===b.val){o.on=false;o.sp.visible=false}lsay(t.word[t.got].toLowerCase());showTask()}return}}
   else if(b.val===t.ans){learnWin(b.x,by,b.z);return}
   b.cool=1.2;b.wob=.7;sfx.nope();lsay('Try again!')}
 function learnHit(c){const t=L.task;if(!save.learn||!t||t.k!=='color'||!c||c===P.car)return;if(LCOL[t.col].includes(c.col))learnWin(c.x,c.y,c.z)}
