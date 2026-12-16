@@ -3,14 +3,15 @@
 A browser driving game for kids aged 5 to 10. Open world, brick-toy look. You drive around a little island city, smash into things, blow other cars into bricks, get out and walk, take other cars, and shoot a sci-fi laser blaster.
 
 - Repository: https://github.com/ericjkunz/brick-town-smash (owner: Eric)
-- Live game: https://bricktownsmash.com/
+- Web version: https://bricktownsmash.com/ is offline for now (GitHub Pages is switched off and the domain no longer points here; only Eric can change that). Don't wait for it, check it or send her to it.
+- iPhone and iPad app: `ios/`, coming to the App Store. This is how she plays the game now. It shows `index.html` from inside the app, so it always uses the newest committed game once rebuilt.
 - The whole game is one file: `index.html`. No build step, no dependencies to install.
 
 ## Who you are working with
 
 The person prompting you is not an engineer. She describes what she wants in plain words and expects to try it on her iPad a minute later. That means:
 
-- Do everything yourself: edit, test, commit, push, check the live link. Never ask her to run a command, open a terminal, read code, resolve a conflict or look at a diff.
+- Do everything yourself: edit, test, commit, push, and put the new version on her devices. Never ask her to run a command, open a terminal, read code, resolve a conflict or look at a diff.
 - Talk about the game, not the code. Say "the monster truck now jumps higher", not "I changed `vy` in `carStep`".
 - If a request is unclear, make the sensible kid-friendly choice and tell her what you chose. Ask only when the options would lead to clearly different games.
 - When something can't be done or went wrong, say so plainly and say what you did instead.
@@ -23,9 +24,9 @@ The person prompting you is not an engineer. She describes what she wants in pla
 3. Test it (see Testing). Do not skip this; she cannot debug.
 4. Commit with a short plain-English message describing what changed in the game.
 5. Push to `main`. Pushing to `main` is what publishes the game.
-6. Wait for the live site to update (usually under two minutes), confirm the new version is being served, then give her the live link and tell her in a sentence or two what to try.
+6. Build the app and install it on her iPhone and iPad (see Putting the app on her devices), then tell her in a sentence or two what to try. If a device isn't connected, say so and tell her it will get the change next time.
 
-Publishing details:
+Publishing details (the web version; these only matter again if Eric switches GitHub Pages back on):
 
 - GitHub Pages serves the `main` branch root. There is no other deploy step.
 - The site is served at the custom domain bricktownsmash.com (registered by Eric at Squarespace, DNS pointing at GitHub Pages). The `CNAME` file in the repo sets this; do not delete or change it. The old address https://ericjkunz.github.io/brick-town-smash/ redirects to it.
@@ -57,7 +58,7 @@ Kid friendly:
 
 Devices:
 
-- Played mainly on iPad in Safari. Also iPhone Safari and Mac browsers. Every feature must work on all three.
+- Played mainly in the iPhone and iPad app. The same `index.html` also runs in Safari on iPad and iPhone and in Mac browsers, for testing and for the web version. Every feature must work in all of them.
 - Every action must be doable three ways: touch, game controller, and keyboard. If you add an action, add all three and update the on-screen help.
 - Touch controls need big targets a small child can hit, and must stay clear of the screen edges and notches (the CSS uses `env(safe-area-inset-*)`).
 - Works in landscape and portrait; landscape is the main layout. Check both iPad size (about 1180 x 820) and iPhone size (about 844 x 390).
@@ -122,6 +123,18 @@ Before every commit, at minimum:
 - a screenshot at iPad size and iPhone size still looks right if you touched anything visual
 
 You cannot test real touch feel, a real controller, sound, or iPad frame rate. Say so when it matters, and ask her how it feels.
+
+## Putting the app on her devices
+
+The app is in `ios/BrickTownSmash.xcodeproj` (scheme `BrickTownSmash`, home screen name "Brick Smash"). Build a Release version for devices, then install it over the copy already there, so her saved progress stays:
+
+    xcodebuild -project ios/BrickTownSmash.xcodeproj -scheme BrickTownSmash -configuration Release -destination "generic/platform=iOS" -derivedDataPath <a scratch folder> -allowProvisioningUpdates DEVELOPMENT_TEAM=<her team ID> PRODUCT_BUNDLE_IDENTIFIER=<the device's bundle ID> build
+    xcrun devicectl list devices
+    xcrun devicectl device install app --device <device UDID> <the scratch folder>/Build/Products/Release-iphoneos/BrickTownSmash.app
+
+- Her iPhone has the app as `com.bricktownsmash.app` and her iPad as `com.erinkunz.bricktownsmash`. Build each with its own bundle ID, or the install becomes a second copy with no saved progress. `xcrun devicectl device info apps --device <UDID>` shows what is installed.
+- Her team ID is in Xcode under Settings › Accounts, or in an earlier successful build. Never ask her to type a password; if signing fails, tell her what Xcode needs.
+- An iPad on Wi-Fi sometimes drops the connection mid-install. Try again a couple of times before telling her.
 
 ## Getting access (first session)
 
