@@ -3,6 +3,7 @@ import WebKit
 
 struct GameView: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator() }
+    private let cloud = Cloud()
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
@@ -22,11 +23,15 @@ struct GameView: UIViewRepresentable {
         config.userContentController.add(Buzz(), name: "buzz")
         // The grown-up settings ask for our website or privacy policy, after the times question.
         config.userContentController.add(Website(), name: "website")
+        // The game hands over its progress to share through iCloud, and gets progress from the family's other devices back.
+        config.userContentController.add(cloud, name: "cloud")
 
         let view = WKWebView(frame: .zero, configuration: config)
         // Web views normally tell every server the type of device and iOS version. This says the same thing on all devices.
         view.customUserAgent = "BrickTownSmash"
         view.navigationDelegate = context.coordinator
+        cloud.web = view
+        context.coordinator.cloud = cloud
         view.isOpaque = false
         view.backgroundColor = UIColor(named: "Sky")
         view.scrollView.backgroundColor = UIColor(named: "Sky")
@@ -71,7 +76,47 @@ struct GameView: UIViewRepresentable {
         }
     }
 
+    /// Shares game progress (coins, cars, colours, patterns, lands, boosts, plate) between the devices signed in
+    /// to the same Apple Account, using iCloud key-value storage. The game decides how to combine it (cloudIn in index.html).
+    /// Nothing goes to us: it is stored in the family's own iCloud. Without iCloud it simply stays on this device.
+    final class Cloud: NSObject, WKScriptMessageHandler {
+        static let key = "progress"
+        private let store = NSUbiquitousKeyValueStore.default
+        weak var web: WKWebView?
+
+        override init() {
+            super.init()
+            NotificationCenter.default.addObserver(self, selector: #selector(changed),
+                name: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: store)
+            store.synchronize()
+        }
+
+        func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+            guard let json = message.body as? String, json.utf8.count < 100_000,
+                  store.string(forKey: Self.key) != json else { return }
+            store.set(json, forKey: Self.key)
+        }
+
+        /// Gives the game the progress saved in iCloud. Called when the game has loaded, and when another device changes it.
+        func send() {
+            guard let web, let json = store.string(forKey: Self.key),
+                  let data = try? JSONSerialization.data(withJSONObject: [json]),
+                  let list = String(data: data, encoding: .utf8) else { return }
+            web.evaluateJavaScript("window.cloudIn&&cloudIn(\(list)[0])")
+        }
+
+        @objc private func changed(_ note: Notification) {
+            DispatchQueue.main.async { self.send() }
+        }
+    }
+
     final class Coordinator: NSObject, WKNavigationDelegate {
+        var cloud: Cloud?
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            cloud?.send()
+        }
+
         /// Only the game itself can load.
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                      decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {

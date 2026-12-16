@@ -351,7 +351,14 @@ let saveDirty=false,saveT=0;
 const calmMQ=matchMedia('(prefers-reduced-motion: reduce)');let calm=false;
 function setCalm(){calm=save.calm==null?calmMQ.matches:save.calm;document.body.classList.toggle('calm',calm)}
 setCalm();
-function persist(){try{localStorage.setItem(SAVE_K,JSON.stringify(save))}catch(_){}}
+// Progress that follows the player to their other devices through iCloud (iOS app only; see cloudIn).
+// Settings such as the play timer, music, sound and reduce motion stay on each device.
+const PROG=['coins','own','cols','pats','lands','boost','finds','learnLvl','learnStars','car','col','pat','plate'];
+const progJSON=()=>JSON.stringify(PROG.map(k=>save[k]));let progLast=progJSON(),cloudLast='';
+function persist(){const pj=progJSON();if(pj!==progLast){progLast=pj;save.t=Math.max(Date.now(),(save.t||0)+1)} // always newer than anything seen, even if another device's clock is ahead
+  try{localStorage.setItem(SAVE_K,JSON.stringify(save))}catch(_){}
+  const h=window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.cloud;
+  if(h&&pj!==cloudLast){cloudLast=pj;const o={t:save.t||0};for(const k of PROG)o[k]=save[k];try{h.postMessage(JSON.stringify(o))}catch(_){}}}
 
 /* ---------- world data ---------- */
 const S=64,RW=14,NR=7,HALF=192,LIM=268,BX=468,BZ=446;
@@ -1997,7 +2004,20 @@ function startGame(){if(started||setOpen)return;started=true;ST.t0=time;stat('Pl
 $('go').addEventListener('click',startGame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persist();if(AC){if(document.hidden)AC.suspend();else if(started)AC.resume()}});
 window.addEventListener('pointerdown',()=>{if(started&&AC&&AC.state!=='running')AC.resume()});
-window.__game={sfx,papers,get calm(){return calm},get shake(){return shake},startTrick,LANDS,setLand,raiseLand,goLand,hillH,VOL,camera,scene,renderer,pickLand,pickPat,pickBoost,setTab,PATS,landOf,inMap,bumpH,get boostCd(){return boostCd},get gTab(){return gTab},MUS,ST,STATS,stSummary,stArea,P,cars,props,coins,inp,get started(){return started},startGame,explode,groundH,step:update,mystery,mons,barns,save,CT,giveCar,openGarage,openSettings,closeSettings,openBarn,zap,ramps,setLearn,L,lb,learnHit,newTask,
+// Progress from the family's other devices (GameView.swift hands it over when the game loads and whenever iCloud changes it).
+// Anything unlocked anywhere stays unlocked; boosts and learn levels keep the highest; coins, the chosen car and the plate come from whichever device played last.
+function cloudIn(json){let o;try{o=JSON.parse(json)}catch(_){return}if(!o||typeof o!=='object')return;
+  const both=(k,ok)=>{const a=Array.isArray(o[k])?o[k].filter(ok):[];for(const v of a)if(!save[k].includes(v))save[k].push(v)};
+  both('own',t=>SPECIALS.includes(t));both('cols',c=>ALLCOLS.some(a=>a[0]===c));both('pats',k=>PATS.some(a=>a[0]===k));both('lands',k=>LANDK.includes(k));
+  const top=(k,hi)=>{const v=Math.floor(+o[k]);if(v>0)save[k]=clamp(Math.max(save[k]|0,v),0,hi)};top('boost',3);top('learnLvl',3);top('learnStars',1e6);top('finds',1e6);
+  if((+o.t||0)>(save.t||0)){save.t=+o.t;
+    if(o.coins>=0&&o.coins<1e7)save.coins=coinCount=Math.floor(o.coins);
+    if(CT[o.car])save.car=o.car;if(typeof o.col==='number')save.col=o.col;if(PATS.some(a=>a[0]===o.pat))save.pat=o.pat;
+    if(Array.isArray(o.plate)&&o.plate.length&&o.plate.length<=PMAX&&o.plate.every(ch=>PLET.includes(ch)||PEMO.includes(ch)))save.plate=o.plate.slice()}
+  for(const k of save.lands)if(LANDS[k]&&!LANDS[k].open&&LANDS[k].rise<0)setLand(k,true);
+  progLast=progJSON();drawPlate();hudDirty=true;if(garageOpen&&!plateOpen)refreshGarage();persist()}
+window.cloudIn=cloudIn; // the app calls this from outside the game's code
+window.__game={cloudIn,sfx,papers,get calm(){return calm},get shake(){return shake},startTrick,LANDS,setLand,raiseLand,goLand,hillH,VOL,camera,scene,renderer,pickLand,pickPat,pickBoost,setTab,PATS,landOf,inMap,bumpH,get boostCd(){return boostCd},get gTab(){return gTab},MUS,ST,STATS,stSummary,stArea,P,cars,props,coins,inp,get started(){return started},startGame,explode,groundH,step:update,mystery,mons,barns,save,CT,giveCar,openGarage,openSettings,closeSettings,openBarn,zap,ramps,setLearn,L,lb,learnHit,newTask,
   get coinCount(){return coinCount},set coinCount(v){coinCount=v},get timesUp(){return timesUp},get garageOpen(){return garageOpen},get setOpen(){return setOpen}};
 requestAnimationFrame(frame);
 if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
