@@ -86,7 +86,7 @@ body.touch:not(.pad) #boostPill{display:none}
 #gtabs{display:flex;gap:10px}
 .gtab{width:84px;height:52px;border:3px solid var(--ink);border-radius:14px;background:#e9e9ee;box-shadow:0 4px 0 var(--ink);font-size:28px;line-height:1;padding:0;cursor:pointer}
 .gtab.sel{background:var(--brick-yellow);transform:translateY(-3px);box-shadow:0 7px 0 var(--ink)}
-#glands,#gups{gap:14px}#gups{justify-content:center}#gups .gland{flex:1 1 0;min-width:0;max-width:240px}
+#glands,#gups{gap:14px}#glands>:first-child{margin-left:auto}#glands>:last-child{margin-right:auto}#gups{justify-content:center}#gups .gland{flex:1 1 0;min-width:0;max-width:240px}
 .gland .ic.up{font-size:min(46px,7vw);line-height:1.5;letter-spacing:-.12em;white-space:nowrap}.gland .sp{font-size:18px;font-weight:600;line-height:1.25;white-space:nowrap}
 .gland{flex:1 0 142px;max-width:190px;border:4px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font:700 21px/1.05 var(--font-display);color:var(--ink);cursor:pointer}
 .gland .ic{font-size:70px;line-height:1.1}.gland .price{font-size:24px;min-height:30px}.gland .price i{width:20px;height:20px}
@@ -180,6 +180,7 @@ body.calm #learn,body.calm #hpfill{transition:none}
 .sbtn.wide{padding:0 22px}#blogo{width:230px;max-width:100%;height:auto;align-self:center;flex:none;margin-top:8px}#sWeb,#sPriv{font-size:18px}
 .step{display:flex;align-items:center;gap:12px}.step b{min-width:44px;text-align:center;font-size:26px;font-variant-numeric:tabular-nums}
 @media (max-height:430px){.mcard{gap:7px;padding:10px 16px;font-size:18px}.sbtn,.tog,.xbtn{min-height:44px}.xbtn{width:44px;min-width:44px}}
+@media (orientation:portrait) and (max-width:700px){#glands{display:grid;grid-template-columns:1fr 1fr}#glands .gland{margin:0;max-width:none}#glands .ic{font-size:52px}}
 @media (orientation:portrait) and (max-width:700px){#gups{flex-direction:column;gap:12px}#gups .gland{flex:none;width:100%;max-width:none;display:grid;grid-template-columns:78px 1fr auto;gap:2px 8px;align-items:center;justify-items:start;padding:8px 12px;text-align:left}
   #gups .ic{font-size:30px;grid-row:1/3}#gups .price{grid-column:3;grid-row:1/3;white-space:nowrap;font-size:20px}#gups .sp{grid-column:2;font-size:16px}}
 @media (orientation:portrait) and (max-width:700px){#gtop{flex-wrap:wrap}#gtabs{order:3;width:100%;justify-content:center}}
@@ -233,7 +234,7 @@ h1 span{color:var(--brick-red)}
 
 <div id="garage" hidden>
   <div id="gcard">
-    <div id="gtop"><div class="pill"><span class="dot"></span><span id="gcoins">0</span></div><div id="gtabs"><button type="button" class="gtab" aria-label="Cars">🚗</button><button type="button" class="gtab" aria-label="Patterns">🎨</button><button type="button" class="gtab" aria-label="Map">🗺️</button><button type="button" class="gtab" aria-label="Upgrades">⚡</button></div><div class="step"><button id="glearn" class="sbtn" type="button" aria-label="Learn and play">📚</button><button id="gset" class="sbtn" type="button" aria-label="Settings">⚙️</button><button id="gclose" type="button" aria-label="Close">✕</button></div></div>
+    <div id="gtop"><div class="pill"><span class="dot"></span><span id="gcoins">0</span></div><div id="gtabs"><button type="button" class="gtab" aria-label="Cars">🚗</button><button type="button" class="gtab" aria-label="Patterns">🎨</button><button type="button" class="gtab" aria-label="Map">🌎</button><button type="button" class="gtab" aria-label="Upgrades">⚡</button></div><div class="step"><button id="glearn" class="sbtn" type="button" aria-label="Learn and play">📚</button><button id="gset" class="sbtn" type="button" aria-label="Settings">⚙️</button><button id="gclose" type="button" aria-label="Close">✕</button></div></div>
     <div id="gcars" class="grow"></div>
     <div id="gpats" class="grow" hidden></div>
     <div id="gcols" class="grow"></div>
@@ -251,7 +252,7 @@ h1 span{color:var(--brick-red)}
   <div class="mcard">
     <div class="mtop"><div class="mtitle">Settings</div><button id="sclose" class="xbtn" type="button" aria-label="Close">✕</button></div>
     <div id="sgate">
-      <div class="mtext" id="sgtext">Grown-ups only. What is <b id="sq">14 × 7</b>? <b id="sent" aria-live="polite"></b></div>
+      <div class="mtext" id="sgtext">Grown-ups only. What is <b id="sq">13 × 4</b>? <b id="sent" aria-live="polite"></b></div>
       <div id="sans"></div>
     </div>
     <div id="sbody" hidden style="display:flex;flex-direction:column;gap:12px">
@@ -442,6 +443,7 @@ const PROPS={
   mushroom:{r:.8,h:1.8,parts:[[.6,.9,.6,0,.45,0,0xfff3dc],[1.7,.5,1.7,0,1.1,0,0xe23b3b],[1.1,.35,1.1,0,1.5,0,0xe23b3b],[.35,.1,.35,.5,1.38,.5,0xffffff],[.35,.1,.35,-.5,1.38,-.4,0xffffff],[.4,.1,.4,0,1.7,0,0xffffff]]},
   crates:{r:2.3,h:4.2,parts:[[1.4,1.4,1.4,-1.5,.7,0,C.CRATE],[1.4,1.4,1.4,0,.7,0,0xc4873f],[1.4,1.4,1.4,1.5,.7,0,C.CRATE],[1.4,1.4,1.4,-.75,2.1,0,0xc4873f],[1.4,1.4,1.4,.75,2.1,0,C.CRATE],[1.4,1.4,1.4,0,3.5,0,0xe0ab6a]]}
 };
+for(const [k,f] of [['sandcastle',1.45],['hay',1.45]]){const d=PROPS[k];d.r*=f;d.h*=f;for(const p of d.parts)for(let i=0;i<6;i++)p[i]*=f} // easy to spot: baby animals hide in them
 const propGeo={};
 function addProp(type,x,z,ry){const d=PROPS[type];let g=propGeo[type];
   if(!g){const b=new Builder();for(const p of d.parts)b.box(p[0],p[1],p[2],p[3],p[4],p[5],p[6]);g=propGeo[type]=b.geo()}
@@ -629,7 +631,7 @@ for(let bj=0;bj<6;bj++)for(let bi=0;bi<6;bi++){
   scatter(16,-1,6,(x,z)=>landB('trop',x,z).box(R(8,15),.06,R(8,15),x,.03,z,0x7fd65a));
   scatter(60,-1,3,(x,z)=>palm(landB('trop',x,z),x,z,R(.85,1.3)));
   scatter(12,-1,2,(x,z)=>addProp('umbrella',x,z,0));
-  scatter(10,-1,2,(x,z)=>addProp('sandcastle',x,z,R(0,6)));
+  scatter(10,-1,2.6,(x,z)=>addProp('sandcastle',x,z,R(0,6)));
   scatter(8,-1,2,(x,z)=>addProp('beachball',x,z,R(0,6)));
   scatter(8,-1,2,(x,z)=>addProp('surfboard',x,z,R(0,6)));
   scatter(6,-1,4,(x,z)=>{for(let k=-1;k<=1;k++)addCoin(x+k*3.5,1,z)});
@@ -667,10 +669,10 @@ function fernTree(b,x,z,sc){for(let k=0;k<4;k++)b.box((1.5-k*.12)*sc,.8*sc,(1.5-
   b.cyl(.6*sc,.8*sc,x,3.9*sc,z,0x7ed957);addBox(x-.9,x+.9,z-.9,z+.9,4*sc)}
 function spikeTree(b,x,z,sc){b.box(.8*sc,5*sc,.8*sc,x,2.4*sc,z,0x7a5230);for(const [y,w] of[[4,3.4],[5.6,2.6],[7,1.7]])b.pyr(w*.8*sc,2*sc,x,y*sc,z,y>5?0x3cc463:0x23945a);addBox(x-.6,x+.6,z-.6,z+.6,7.5*sc)}
 function boulder(b,x,z,sc){const a=R(0,3);b.box(3.2*sc,2.2*sc,2.8*sc,x,.9*sc,z,0x8a6f5a,a);b.box(2*sc,1.2*sc,1.9*sc,x+.3*sc,2.5*sc,z,0xa58770,a+.4);addBox(x-1.4*sc,x+1.4*sc,z-1.4*sc,z+1.4*sc,3*sc)}
-const EGGS=[[0,.9,0xfff3dc,0x2ec4b6],[-.9,-.6,0xffd6e8,0xff5fa2],[.9,-.6,0xd9ccff,0x9b5de5]]; // where each egg sits, its shell and its spots
-function nest(b,x,z){b.cyl(2.6,.7,x,.35,z,0x8a5a2b);b.cyl(2,.72,x,.38,z,0xc98b4f);addBox(x-2.2,x+2.2,z-2.2,z+2.2,2.4)}
-function eggs(b){EGGS.forEach(([dx,dz,c,d])=>{[[.62,.5,1],[.75,.6,1.5],[.6,.5,2.05],[.35,.3,2.4]].forEach(([r,h,y])=>b.cyl(r,h,dx,y,dz,c));
-    b.box(.3,.3,1.56,dx,1.5,dz,d);b.box(1.36,.26,.3,dx+.1,1.9,dz,d)})}
+const EGG=1.45,EGGS=[[0,1.3,0xfff3dc,0x2ec4b6],[-1.3,-.87,0xffd6e8,0xff5fa2],[1.3,-.87,0xd9ccff,0x9b5de5]]; // where each egg sits, its shell and its spots
+function nest(b,x,z){b.cyl(3.6,.8,x,.4,z,0x8a5a2b);b.cyl(2.9,.82,x,.43,z,0xc98b4f);addBox(x-3.1,x+3.1,z-3.1,z+3.1,3.3)}
+function eggs(b){const e=EGG,up=y=>.7+(y-.7)*e;EGGS.forEach(([dx,dz,c,d])=>{[[.62,.5,1],[.75,.6,1.5],[.6,.5,2.05],[.35,.3,2.4]].forEach(([r,h,y])=>b.cyl(r*e,h*e,dx,up(y),dz,c));
+    b.box(.3*e,.3*e,1.56*e,dx,up(1.5),dz,d);b.box(1.36*e,.26*e,.3*e,dx+.1*e,up(1.9),dz,d)})}
 // ground made of big two-tone tiles that follow the hills
 function terrain(k,x0,x1,z0,z1,fn,c1,c2){const st=6;for(let x=x0;x<x1;x+=st)for(let z=z0;z<z1;z+=st){const y=(a,b)=>fn(a,b)+.02,b=landB(k,x,z);
   b.quad([x,y(x,z),z],[x,y(x,z+st),z+st],[x+st,y(x+st,z+st),z+st],[x+st,y(x+st,z),z],((x-x0)/st+(z-z0)/st)&1?c1:c2)}}
@@ -697,7 +699,7 @@ let windBlades=null,lavaMesh=null;const lavaMat=new T.MeshLambertMaterial({color
   farBarn('meadow',-275,122,PI/2,roundTree);farBarn('meadow',-452,-24,0,roundTree);
   scat('meadow',8,4,(x,z)=>crSpots.push({x,z,reg:'meadow'}));
   scat('meadow',46,3,(x,z)=>put('meadow',x,z,(b)=>roundTree(b,x,z,R(.9,1.4)),.15));
-  scat('meadow',14,2,(x,z)=>addProp('hay',x,z,R(0,6)));scat('meadow',18,1.4,(x,z)=>addProp('sunflower',x,z,R(-.6,.6)));scat('meadow',12,1.6,(x,z)=>addProp('mushroom',x,z,0));
+  scat('meadow',14,2.6,(x,z)=>addProp('hay',x,z,R(0,6)));scat('meadow',18,1.4,(x,z)=>addProp('sunflower',x,z,R(-.6,.6)));scat('meadow',12,1.6,(x,z)=>addProp('mushroom',x,z,0));
   for(const [hx,hz] of HILLS)for(let k=0;k<5;k++){const a=k*2*PI/5;if(hx!==-405)addCoin(hx+Math.sin(a)*4.5,1,hz+Math.cos(a)*4.5)}
   for(let k=0;k<150;k++){const x=R(-462,-262),z=R(-262,262);if(Math.abs(z)<9)continue;const c=pick([0xff5fa2,0xffd23f,0xffffff,0xff8c1a,0xb47bff,0x7fd8ff]);put('meadow',x,z,(b)=>{b.box(.14,.6,.14,x,.3,z,0x2fa84f);b.box(.55,.4,.55,x,.75,z,c)})}
 
@@ -715,7 +717,7 @@ let windBlades=null,lavaMesh=null;const lavaMat=new T.MeshLambertMaterial({color
     b.box(2.4,1.1,1.8,x,7.1*h,0,0xfff3dc)}
   {addRamp(landB('dino',300,-14),300,-15,PI/2,12,8,3.5,0xff8c1a);resv(306,-15,10);resv(330,-15,9);for(let k=0;k<4;k++)addCoin(314+k*3.5,5.2-k*.5,-15)}
   farBarn('dino',455,-25,0,spikeTree);farBarn('dino',282,-62,0,fernTree);
-  for(const [x,z] of [[300,130],[440,130],[320,235],[430,-230]]){put('dino',x,z,(b)=>nest(b,x,z),.1);resv(x,z,5);homeSpots.push({type:'nest',land:'dino',x,z})}
+  for(const [x,z] of [[300,130],[440,130],[320,235],[430,-230]]){put('dino',x,z,(b)=>nest(b,x,z),.1);resv(x,z,6);homeSpots.push({type:'nest',land:'dino',x,z})}
   scat('dino',11,4.5,(x,z)=>crSpots.push({x,z,reg:'dino'}));
   scat('dino',28,3.4,(x,z)=>put('dino',x,z,(b)=>fernTree(b,x,z,R(.9,1.35)),.15));scat('dino',22,2.6,(x,z)=>put('dino',x,z,(b)=>spikeTree(b,x,z,R(.9,1.4)),.15));
   scat('dino',12,3,(x,z)=>put('dino',x,z,(b)=>boulder(b,x,z,R(.7,1.3))));
@@ -1420,7 +1422,7 @@ const BABY={
   hay:{msg:'Bunnies!',sc:.36,kinds:[['bunny',[0xffffff,0xfff3f7,0xff9ecb]],['bunny',[0xc9a27a,0xf3e3cf,0xff9ecb]],['bunny',[0x9a9aa6,0xe6e6ee,0xff9ecb]]]},
   crates:{msg:'Puppies and kittens!',sc:.34,kinds:[['puppy',[0xd9a066,0xfff0dc,0x8a5a2b]],['kitten',[0xff9f43,0xffe0b0,0xd9772b]],['puppy',[0xffffff,0xffe9d6,0x3a3f48]]]}};
 const babies=[],BABYMAX=30,homes=[];let peepT=0;
-for(const h of homeSpots){const o={...h,r:h.type==='igloo'?4.6:2.4,hh:h.type==='igloo'?4.6:2.6,ready:true,t:0,eggs:null};
+for(const h of homeSpots){const o={...h,r:h.type==='igloo'?4.6:3.3,hh:h.type==='igloo'?4.6:3.5,ready:true,t:0,eggs:null};
   if(h.type==='igloo'){o.dx=h.x+Math.sin(h.a)*5.6;o.dz=h.z+Math.cos(h.a)*5.6} // babies come out of the door
   else{o.dx=h.x;o.dz=h.z;const b=new Builder();eggs(b);o.eggs=new T.Mesh(b.geo(),MAT);o.eggs.castShadow=true;o.eggs.position.set(h.x,hillH(h.x,h.z)-.1,h.z);scene.add(o.eggs);LANDS[h.land].extras.push(o.eggs)}
   homes.push(o)}
@@ -1434,7 +1436,7 @@ function spawnBabies(type,x,z,away){const B=BABY[type];
       wt:rr(1,2),t:rr(26,34),home:false,i,crab:kind==='crab'});
     b.g.visible=true;b.g.scale.setScalar(b.sc);b.g.position.set(x,b.y,z)})}
 function popHome(o){if(!o.ready)return;o.ready=false;o.t=time+40;const gy=groundH(o.x,o.z),d=dist2P(o.x,o.z);
-  if(o.eggs){o.eggs.visible=false;for(const [dx,dz,c,s] of EGGS)for(let i=0;i<(calm?5:12);i++)brick(o.x+dx,gy+rr(1,2.4),o.z+dz,rr(-5,5),rr(4,10),rr(-5,5),.32,.1,.28,i%3?c:s,rr(1,2))}
+  if(o.eggs){o.eggs.visible=false;for(const [dx,dz,c,s] of EGGS)for(let i=0;i<(calm?5:12);i++)brick(o.x+dx,gy+rr(1,3.2),o.z+dz,rr(-5,5),rr(4,10),rr(-5,5),.44,.14,.38,i%3?c:s,rr(1,2))}
   else{puff(o.dx,gy+1.2,o.dz,0xffffff,calm?4:10);for(let i=0;i<(calm?8:20);i++)brick(o.dx,gy+rr(.5,2.5),o.dz,rr(-6,6),rr(3,9),rr(-6,6),.35,.35,.35,i%2?0xffffff:0xeaf6ff,rr(1,2))}
   sfx.hatch();if(d<60&&coins.length<COINMAX-20)dropCoins(o.dx,gy,o.dz,5);toast(BABY[o.type].msg);
   spawnBabies(o.type,o.dx,o.dz,o.type==='igloo'?o.a:undefined)}
@@ -1714,7 +1716,8 @@ function buildGarage(){
   elGT.forEach((b,i)=>b.addEventListener('click',()=>{sfx.click();gf={row:0,i};setTab(GTABS[i])}));
   $('gplate').addEventListener('click',openPlate);elGD.addEventListener('click',()=>closeGarage(true));elGX.addEventListener('click',()=>closeGarage(false));elGS.addEventListener('click',()=>openSettings('garage'));$('glearn').addEventListener('click',()=>setLearn(!save.learn));}
 function setTab(t){gTab=t;refreshGarage()}
-function refreshGarage(){elGCo.textContent=coinCount;
+function refreshGarage(){elGCo.textContent=elCoins.textContent=coinCount;elFinds.textContent=save.own.length+'/'+SPECIALS.length; // the counters behind the menu too
+
   elGT.forEach((b,i)=>b.classList.toggle('sel',GTABS[i]===gTab));elGC.hidden=gTab!=='cars';elGP.hidden=gTab!=='pats';elGK.hidden=gTab==='map'||gTab==='ups';elGL.hidden=gTab!=='map';elGU.hidden=gTab!=='ups';
   if(gTab==='pats')[...elGP.children].forEach((b,i)=>{const [k,p]=PATS[i],own=ownPat(k),key=gs.car+'|'+gs.col;b.classList.toggle('sel',gs.pat===k);b.classList.toggle('locked',!own);b.classList.toggle('poor',!own&&coinCount<p);
     b.lastChild.innerHTML=own?'':'<i></i>'+p;if(b.firstChild.dataset.k!==key){b.firstChild.src=thumb(gs.car,gs.col,k);b.firstChild.dataset.k=key}});
@@ -1787,13 +1790,13 @@ function plateMove(a){const els=plateEls(),r=els[pNav].getBoundingClientRect(),c
 /* ---------- settings for grown-ups: play timer and low sound mode ---------- */
 const elS=$('settings'),elSG=$('sgate'),elSB=$('sbody'),elSQ=$('sq'),elSA=$('sans'),elTU=$('timesup'),$SENT=$('sent');
 let setOpen=false,gateOk=false,gateAns=0,timerChanged=false,timesUp=false;
-// A times question too hard for kids up to 8 (like 14 × 7), typed on a keypad so there are no answers to guess from.
+// A times question that's quick for grown-ups but past what most kids up to 8 can do (like 13 × 4), typed on a keypad so there are no answers to guess from.
 // Three wrong answers in a row means a 30 second wait, even after closing and opening the settings again.
 let gateEnt='',gateMiss=0,gateWait=0,gateTick=0;
 const GKEYS=['1','2','3','4','5','6','7','8','9','0','⌫','✓'];
 for(const k of GKEYS){const b=document.createElement('button');b.type='button';b.className='sbtn'+(k==='✓'?' ok':'');b.textContent=k;
   if(k==='⌫')b.setAttribute('aria-label','Delete');if(k==='✓')b.setAttribute('aria-label','Check the answer');b.addEventListener('click',()=>gateKey(k));elSA.appendChild(b)}
-function newGate(){const a=12+Math.floor(Math.random()*8),b=6+Math.floor(Math.random()*4);gateAns=a*b;gateEnt='';drawGate(a+' × '+b)}
+function newGate(){const a=12+Math.floor(Math.random()*4),b=3+Math.floor(Math.random()*3);gateAns=a*b;gateEnt='';drawGate(a+' × '+b)}
 function drawGate(q){const t=$('sgtext'),left=Math.ceil((gateWait-performance.now())/1000);clearTimeout(gateTick);
   if(left>0){elSA.hidden=true;elSA.style.display='none';t.textContent='Ask a grown-up to help. Try again in '+left+'.';if(setOpen)gateTick=setTimeout(()=>{drawGate();menuFocus()},250);return}
   if(elSA.hidden){elSA.hidden=false;elSA.style.display='';t.replaceChildren('Grown-ups only. What is ',elSQ,'? ',$SENT);newGate();return}
@@ -1883,19 +1886,32 @@ function drawBub(b,txt,col){const x=b.cv.getContext('2d');x.clearRect(0,0,256,25
   x.font=f(150);const w=x.measureText(txt).width;if(w>180)x.font=f(150*180/w);x.fillText(txt,128,138);b.tex.needsUpdate=true}
 function lfwd(){const c=P.car;if(c){const sp=Math.hypot(c.vx,c.vz);return sp>2?{x:c.vx/sp,z:c.vz/sp}:{x:Math.sin(c.heading),z:Math.cos(c.heading)}}return{x:Math.sin(P.face),z:Math.cos(P.face)}}
 const volHit=(x,z)=>x>255&&Math.hypot(x-VOL.x,z-VOL.z)<VOL.rim+6;
-const LSAME=30; // matching bubbles stay at least this far apart
+const LSAME=30,LROW=45; // matching bubbles stay at least this far apart; different ones never follow each other along a road closer than LROW
+// does bubble a (nearer the player) cover bubble b, or sit right in the way of it?
+const lhides=(px,pz,a,b)=>{const ax=a.x-px,az=a.z-pz,bx=b.x-px,bz=b.z-pz,A=Math.hypot(ax,az),B=Math.hypot(bx,bz);return A>1&&B>A&&ax*bx+az*bz>0&&Math.abs(ax*bz-az*bx)/A<2.4*B/A+3.2};
 function lspot(minD,maxD,avoid,fwd,val){const px=P.car?P.car.x:P.x,pz=P.car?P.car.z:P.z;
-  for(let k=0;k<400;k++){let x,z,h=null;const strict=fwd&&k<300;
+  const me={x:0,z:0},bub=val!==undefined,N=bub?700:400; // bubbles look harder for a spot of their own
+  for(let k=0;k<N;k++){let x,z,h=null;const strict=fwd&&k<300;
     if(k<250){const r=Math.random();if(r<.4){x=road(ri(0,NR-1));z=rr(-196,196);h=0}else if(r<.8){z=road(ri(0,NR-1));x=rr(-196,196);h=PI/2}else{const l=LANDS[rpick(LANDK)],t=rr(205,435);if(l.dir[1]){x=rpick(EROADS);z=l.dir[1]*t;h=0}else{x=l.dir[0]*t;z=0;h=PI/2}}}
     else{const a=fwd?Math.atan2(fwd.x,fwd.z)+rr(-1,1):rr(0,2*PI),d=rr(minD,maxD);x=px+Math.sin(a)*d;z=pz+Math.cos(a)*d}
     const d=Math.hypot(x-px,z-pz);if(d<minD||d>maxD)continue;
     if(strict&&((x-px)*fwd.x+(z-pz)*fwd.z)/d<.45)continue;
     if(!inMap(x,z,6)||pointIn(x,hillH(x,z)+1,z)||rampH(x,z)>.05||volHit(x,z))continue;
-    if(avoid.some(o=>Math.hypot(o.x-x,o.z-z)<(val!==undefined&&o.val===val?LSAME:10)))continue;
+    me.x=x;me.z=z;
+    if(avoid.some(o=>{const ex=Math.abs(o.x-x),ez=Math.abs(o.z-z),e=Math.hypot(ex,ez);if(!bub)return e<10;if(o.val===val)return e<LSAME;
+      return e<14||(k<620&&((ex<6&&ez<LROW)||(ez<6&&ex<LROW)||lhides(px,pz,o,me)||lhides(px,pz,me,o)))}))continue;
     return{x,z,h:h===null?rr(0,2*PI):h}}
   return null}
 function moveBub(b,minD,maxD,fwd){const used=lb.filter(o=>o.on&&o!==b),s=lspot(minD,maxD,used,fwd,b.val)||lspot(minD,maxD+40,used,undefined,b.val);if(!s)return false;
   b.x=s.x;b.z=s.z;b.pop=0;b.cool=0;b.wob=0;puff(b.x,2.5,b.z,0xffffff,3);return true}
+// Called a few times a second: if a wrong bubble slides in front of the right one as you drive, one of them hops away.
+// Straight after a pick (hit), right answers just ahead hop away too, so nobody drives into one without seeing it.
+function tidyBubs(px,pz,hit){const need=lneed(),f=lfwd(),on=lb.filter(b=>b.on);let n=0;
+  for(const b of on){if(b.val!==need||b===hit)continue;const dx=b.x-px,dz=b.z-pz,d=Math.hypot(dx,dz);if(d>85)continue;
+    if(hit&&(d<14||(d<36&&(dx*f.x+dz*f.z)/d>.8))){moveBub(b,26,60,f);continue}
+    if(n>1||(dx*f.x+dz*f.z)/(d||1)<.3)continue;
+    const w=on.find(o=>o.val!==need&&lhides(px,pz,o,b));if(!w)continue;n++;
+    if(Math.hypot(w.x-px,w.z-pz)>16)moveBub(w,24,65,f);else moveBub(b,24,60,f)}} // the wrong one moves; if it's too close for that, the hidden one does
 function lneed(){const t=L.task;return !t?null:t.k==='spell'?t.word[t.got]:t.ans}
 function clearBubs(){for(const b of lb){b.on=false;b.sp.visible=false}}
 function placeBubs(){const used=[];
@@ -1954,9 +1970,9 @@ function learnWin(x,y,z){ST.wins++;sfx.trick();toast(rpick(['Great job!','You go
   clearBubs();L.task=null;L.next=time+2.4;elL.hidden=true}
 function learnPick(b){const t=L.task;if(!t)return;sfx.pop();const by=hillH(b.x,b.z);
   if(t.k==='spell'){if(b.val===t.word[t.got]){t.got++;b.on=false;b.sp.visible=false;sfx.coin();
-      if(t.got>=t.word.length){lsay(t.word.toLowerCase());learnWin(b.x,by,b.z)}else{confetti(b.x,by,b.z,60);sfx.popper();if(!t.word.slice(t.got).includes(b.val))for(const o of lb)if(o.on&&o.val===b.val){o.on=false;o.sp.visible=false}lsay(t.word[t.got].toLowerCase());showTask()}return}}
+      if(t.got>=t.word.length){lsay(t.word.toLowerCase());learnWin(b.x,by,b.z)}else{confetti(b.x,by,b.z,60);sfx.popper();if(!t.word.slice(t.got).includes(b.val))for(const o of lb)if(o.on&&o.val===b.val){o.on=false;o.sp.visible=false}lsay(t.word[t.got].toLowerCase());showTask();tidyBubs(P.car?P.car.x:P.x,P.car?P.car.z:P.z,b)}return}}
   else if(b.val===t.ans){learnWin(b.x,by,b.z);return}
-  b.cool=1.2;b.wob=.7;sfx.nope();lsay('Try again!')}
+  b.cool=1.2;b.wob=.7;sfx.nope();lsay('Try again!');tidyBubs(P.car?P.car.x:P.x,P.car?P.car.z:P.z,b)}
 function learnHit(c){const t=L.task;if(!save.learn||!t||t.k!=='color'||!c||c===P.car)return;if(LCOL[t.col].includes(c.col))learnWin(c.x,c.y,c.z)}
 function setLearn(on){statOnce('Learn and play',{on:on?'on':'off'});save.learn=!!on;saveDirty=true;persist();sfx.click();
   if(on){L.task=null;L.next=time+.8;lsayUnlock()}else{clearBubs();L.task=null;elL.hidden=true;try{speechSynthesis.cancel()}catch(_){}}
@@ -1976,6 +1992,7 @@ function updateLearn(dt){
     b.pop=Math.min(1,b.pop+dt*2.5);const pe=1+2.2*Math.pow(b.pop-1,3)+1.2*Math.pow(b.pop-1,2),s=4.4*(calm?1:pe*(1+Math.sin(b.wob*30)*b.wob*.25));b.sp.scale.set(s,s,1);const by=hillH(b.x,b.z);b.sp.position.set(b.x,by+3.3+Math.sin(time*2.2+b.ph)*.35,b.z);
     const dx=px-b.x,dz=pz-b.z,d2=dx*dx+dz*dz;if(d2<130*130)near=true;if(d2<rad*rad&&py<by+7&&b.cool<=0)learnPick(b);if(!L.task)return}
   L.relocT-=dt;if(L.relocT<=0){L.relocT=2;if(L.task.k!=='color')followBubs(px,pz)}
+  L.tidyT=(L.tidyT||0)-dt;if(L.tidyT<=0){L.tidyT=.25;if(L.task.k!=='color')tidyBubs(px,pz)}
   if(L.task.k==='color'){L.spawnT-=dt;if(L.spawnT<=0){L.spawnT=6;if(!nearCol(L.task.col,120))ensureTargets(L.task.col)}}}
 $('lsay').addEventListener('pointerdown',e=>{e.preventDefault();if(L.task){lsay(L.task.say,true);popLearn()}});
 $('bLearn').addEventListener('pointerdown',e=>{e.preventDefault();setLearn(!save.learn)});

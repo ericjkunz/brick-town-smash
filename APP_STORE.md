@@ -22,7 +22,7 @@ The text for every App Store Connect box (name, subtitle, description, keywords 
    - **Cartoon or Fantasy Violence: Infrequent/Mild.** Cars burst into toy bricks, and zapped creatures poof into bricks and come back. Nobody is hurt and nothing dies. This should give **9+** (the 2025 rules say infrequent cartoon violence is 9+ and frequent is 13+).
    - **In-app controls:** tick **Parental Controls** (the play timer behind the grown-up question).
    - No web access, no chat, no user content, no ads, no gambling, no contests, no loot boxes.
-   - **Made for Kids** (Kids category): only allowed when the rating comes out 4+ or 9+. Pick the age band **6–8**, which matches the description (ages 5 to 10). The grown-up question is too hard for that age to answer or guess: a times question like 14 × 7, typed on a keypad, with a 30 second wait after three wrong answers. Once Apple approves the app, the band can't be changed.
+   - **Made for Kids** (Kids category): only allowed when the rating comes out 4+ or 9+. Pick the age band **6–8**, which matches the description (ages 5 to 10). The grown-up question is past what most children that age can work out: a times question like 13 × 4, typed on a keypad, with a 30 second wait after three wrong answers. Once Apple approves the app, the band can't be changed.
    - ⚠️ Apple's Kids rules (1.3 and 5.1.4) only allow third-party analytics if nothing identifies the child or the device. The stats send no IDs, location or device model, and go through our own relay. The review notes explain this.
 6. **Version 1.0 page:** paste everything from `AppStore/listing.md`, and upload the screenshots: `iPhone 6.9-inch` under iPhone and `iPad 13-inch` under iPad.
    - **Accessibility** (if asked): **Reduced Motion** only.
