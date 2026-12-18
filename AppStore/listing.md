@@ -25,7 +25,7 @@ Drive, smash and explore!
 **Promotional text** (170)
 
 ```
-Zoom around a little brick island and watch cars burst into a shower of toy bricks! Find hidden cars, open new lands and spell words as you drive. No ads, works offline.
+Zoom around a little brick island and watch cars burst into a shower of toy bricks! Hatch baby dinos, find hidden cars and spell words as you go. No ads, works offline.
 ```
 
 **Description** (4000)
@@ -53,8 +53,14 @@ GROW YOUR ISLAND
 • Meet penguins, snowmen, crabs, bees and dinosaurs
 • Upgrade your boost so it lasts longer and recharges faster
 
+FIND BABY ANIMALS
+• Bump into a dino nest and baby dinos hatch out
+• Igloos hide penguin chicks and a polar bear cub
+• Look for baby turtles in sandcastles, bunnies in hay bales, and puppies and kittens in crates
+• Hop out of your car and they follow you around
+
 LEARN AND PLAY
-Turn on Learn and play and the game asks friendly questions while you drive. Smash the right bubble to answer.
+Turn on Learn and play and the game asks friendly questions while you drive. Smash the right bubble or car to answer.
 • Adding and taking away
 • Spelling short words, letter by letter
 • Matching words to pictures
@@ -118,7 +124,7 @@ HOW TO PLAY
 Tap Play. Drag the joystick on the left to steer, and hold Go! to drive or Stop to brake. Pew! fires a toy laser, the lightning button is a speed boost, and Out gets out of the car to walk. A game controller or a keyboard also works. The book button turns on Learn and play (math, spelling and color questions, read aloud). The wrench opens the garage, where coins buy colors, patterns, new lands and boost upgrades.
 
 CONTENT
-Cars are empty toy-brick models. When they crash they burst into bricks. There are no people to hit. The player can't be hurt and can't lose. Zapped creatures (bears, robots, penguins, dinosaurs and so on) poof into colorful bricks with a "Poof!" or "Bye bye!" message and come back about half a minute later.
+Cars are empty toy-brick models. When they crash they burst into bricks. There are no people to hit. The player can't be hurt and can't lose. Zapped creatures (bears, robots, penguins, dinosaurs and so on) poof into colorful bricks with a "Poof!" or "Bye bye!" message and come back about half a minute later. Baby animals hop out of egg nests, igloos, sandcastles, hay bales and crates. They can't be hurt: cars and zaps pass through them.
 
 PARENTAL GATE
 The settings gear opens the grown-up settings after a times question (for example 7 × 8, typed on a keypad). Only behind that question are the play timer, sound options, motion setting, and the only two links out of the app: our website (https://2brothersgames.com/) and privacy policy. They open in Safari.

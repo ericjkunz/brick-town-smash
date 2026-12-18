@@ -41,9 +41,9 @@ make_set() {   # <captured> <output folder> <width> <height>
   W=$3 H=$4
   c $1 1 1-smash         ff7a59 d93a68 "Smash, crash|and ka-boom!"
   c $1 3 2-learn-letters 9a6bff 5a35c8 "Spell words|as you drive"
-  c $1 4 3-dino-land     35b866 0f7a5a "Drive to|Dino Land"
+  c $1 4 3-dino-land     35b866 0f7a5a "Hatch some|baby dinos"
   c $1 2 4-garage        3d9bf0 2b50c0 "Pick a car,|paint it yours"
-  c $1 5 5-snow          1fb59a 0b6f86 "Snow, beach|and more to explore"
+  c $1 5 5-snow          1fb59a 0b6f86 "Find baby animals|in every land"
 }
 make_set iphone "iPhone 6.9-inch" 2868 1320
 make_set ipad   "iPad 13-inch"    2752 2064

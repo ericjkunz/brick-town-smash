@@ -18,7 +18,13 @@
   else if(n===4||n===5){const land=n===4?'dino':'snow',want=n===4?['dino','long','trike']:['penguin','snowman'];
     for(const k of Object.keys(g.LANDS)){g.setLand(k,true);if(!g.save.lands.includes(k))g.save.lands.push(k)}
     st(20);let ms=[];for(let i=0;i<30&&!ms.length;i++){st(10);ms=g.mons.filter(m=>m.on!==false&&want.includes(m.kind))}const m=ms[0];
-    const h=Math.atan2(-m.x,-m.z)+Math.PI;const c=drive(m.x-Math.sin(h)*16,m.z-Math.cos(h)*16,h,0);
-    ms.slice(1,4).forEach((o,i)=>{o.x=m.x+(i-1)*6;o.z=m.z+4+i*3});st(50)}
-  key('ArrowUp',0);g.renderer.render(g.scene,g.camera);window.__freeze(true);document.title='ready '+n;
+    // park in front of an egg nest or an igloo, with the big creatures behind it, then pop the babies out
+    const o=n===4?g.homes.find(o=>o.type==='nest'):g.homes.find(o=>o.type==='igloo'),h=n===4?Math.atan2(g.VOL.x-o.x,g.VOL.z-o.z):o.a+Math.PI;
+    const at=(f,r)=>({x:o.dx+Math.sin(h)*f-Math.cos(h)*r,z:o.dz+Math.cos(h)*f+Math.sin(h)*r}); // f: beyond the home, r: to the right
+    clear(o.x,o.z,45);const q=at(-13,-3);drive(q.x,q.z,h,0);st(70);
+    ms.slice(0,3).forEach((k,i)=>Object.assign(k,at(n===4?9+i*2:7+i*3,[-9,8,15][i])));st(2);
+    g.popHome(o);st(16);
+    g.babies.filter(b=>b.on).forEach((b,i)=>{const s=at([-11.5,-10,-12][i],[-6.6,.6,3][i]);b.x=s.x;b.z=s.z;b.y=g.groundH(s.x,s.z)+(i===1?.5:0);
+      b.g.position.set(b.x,b.y,b.z);b.g.rotation.y=h+Math.PI+[-.4,.2,.4][i]});}
+  document.getElementById('toast').style.display='none';key('ArrowUp',0);g.renderer.render(g.scene,g.camera);window.__freeze(true);document.title='ready '+n;
 })();
