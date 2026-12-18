@@ -174,6 +174,9 @@ body.calm #learn,body.calm #hpfill{transition:none}
 .sbtn,.tog,.xbtn{font:700 22px/1 var(--font-display);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);background:#dff3ff;color:var(--ink);min-width:60px;min-height:52px;padding:0 14px;cursor:pointer}
 .tog{min-width:88px;background:#e9e9ee}.tog.on{background:var(--brick-green)}
 .xbtn{border-radius:50%;width:52px;min-width:52px;padding:0;background:var(--brick-red);color:var(--paper)}
+#sans{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:12px 0 6px}#sans .sbtn{min-width:0;padding:0}#sans .ok{background:var(--brick-green)}
+#sent{display:inline-block;min-width:64px;height:38px;line-height:36px;margin-left:8px;border:3px solid var(--ink);border-radius:10px;background:#fff;text-align:center;font-size:24px;vertical-align:middle;box-sizing:border-box}
+@media (orientation:portrait) and (max-width:700px){#sans{grid-template-columns:repeat(4,1fr)}}
 .sbtn.wide{padding:0 22px}#blogo{width:230px;max-width:100%;height:auto;align-self:center;flex:none;margin-top:8px}#sWeb,#sPriv{font-size:18px}
 .step{display:flex;align-items:center;gap:12px}.step b{min-width:44px;text-align:center;font-size:26px;font-variant-numeric:tabular-nums}
 @media (max-height:430px){.mcard{gap:7px;padding:10px 16px;font-size:18px}.sbtn,.tog,.xbtn{min-height:44px}.xbtn{width:44px;min-width:44px}}
@@ -248,8 +251,8 @@ h1 span{color:var(--brick-red)}
   <div class="mcard">
     <div class="mtop"><div class="mtitle">Settings</div><button id="sclose" class="xbtn" type="button" aria-label="Close">✕</button></div>
     <div id="sgate">
-      <div class="mtext">Grown-ups only. What is <b id="sq">7 × 6</b>?</div>
-      <div id="sans" class="mrow" style="margin-top:10px"></div>
+      <div class="mtext" id="sgtext">Grown-ups only. What is <b id="sq">14 × 7</b>? <b id="sent" aria-live="polite"></b></div>
+      <div id="sans"></div>
     </div>
     <div id="sbody" hidden style="display:flex;flex-direction:column;gap:12px">
       <div class="srow"><span>Play timer</span><button id="sTimer" class="tog" type="button">Off</button></div>
@@ -1551,6 +1554,8 @@ window.addEventListener('keydown',e=>{
   if(garageOpen&&plateOpen){if(e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();
     if(e.key==='Backspace'||e.key==='Delete')plateDel();else if(/^[a-z]$/i.test(e.key)){if(!e.repeat)plateType(e.key.toUpperCase())}
     else if(MENUKEY[e.code]&&(!e.repeat||e.code.startsWith('Arrow')))menuInput(MENUKEY[e.code]);return}
+  if(setOpen&&!gateOk&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const k=/^[0-9]$/.test(e.key)?e.key:e.key==='Backspace'||e.key==='Delete'?'⌫':'';
+    if(k){e.preventDefault();if(!e.repeat){gateKey(k);sNav=GKEYS.length;menuFocus()}return}} // then Enter presses ✓
   if(garageOpen||setOpen||timesUp){let a=MENUKEY[e.code];if(e.code==='KeyG'&&garageOpen)a='back';if(e.code==='KeyO'&&setOpen)a='back';if(a){menuInput(a);e.preventDefault()}return}
   if(e.repeat)return;keys[e.code]=true;if(e.code==='KeyE'||e.code==='Enter')keyAct=true;if(e.code==='KeyQ')keyJump=true;
   if(e.code==='KeyG')keyGarage=true;if(e.code==='KeyH')keySiren=true;if(e.code==='KeyB')keyBoost=true;if(e.code==='KeyO'){openSettings();return}if(e.code==='KeyL'){setLearn(!save.learn);return}
@@ -1780,12 +1785,26 @@ function plateMove(a){const els=plateEls(),r=els[pNav].getBoundingClientRect(),c
   pNav=bi;menuFocus()}
 
 /* ---------- settings for grown-ups: play timer and low sound mode ---------- */
-const elS=$('settings'),elSG=$('sgate'),elSB=$('sbody'),elSQ=$('sq'),elSA=$('sans'),elTU=$('timesup');
+const elS=$('settings'),elSG=$('sgate'),elSB=$('sbody'),elSQ=$('sq'),elSA=$('sans'),elTU=$('timesup'),$SENT=$('sent');
 let setOpen=false,gateOk=false,gateAns=0,timerChanged=false,timesUp=false;
-function newGate(){const a=3+Math.floor(Math.random()*7),b=4+Math.floor(Math.random()*6);gateAns=a*b;elSQ.textContent=a+' × '+b;
-  const opts=new Set([gateAns]);while(opts.size<4){const v=gateAns+Math.floor(Math.random()*9)-4;if(v>0)opts.add(v)}
-  elSA.innerHTML='';[...opts].sort(()=>Math.random()-.5).forEach(v=>{const b=document.createElement('button');b.type='button';b.className='sbtn';b.textContent=v;
-    b.addEventListener('click',()=>{if(v===gateAns){gateOk=true;sNav=0;sfx.click();showSet()}else{nope(b);setTimeout(()=>{if(!gateOk){newGate();menuFocus()}},380)}});elSA.appendChild(b)})}
+// A times question too hard for kids up to 8 (like 14 × 7), typed on a keypad so there are no answers to guess from.
+// Three wrong answers in a row means a 30 second wait, even after closing and opening the settings again.
+let gateEnt='',gateMiss=0,gateWait=0,gateTick=0;
+const GKEYS=['1','2','3','4','5','6','7','8','9','0','⌫','✓'];
+for(const k of GKEYS){const b=document.createElement('button');b.type='button';b.className='sbtn'+(k==='✓'?' ok':'');b.textContent=k;
+  if(k==='⌫')b.setAttribute('aria-label','Delete');if(k==='✓')b.setAttribute('aria-label','Check the answer');b.addEventListener('click',()=>gateKey(k));elSA.appendChild(b)}
+function newGate(){const a=12+Math.floor(Math.random()*8),b=6+Math.floor(Math.random()*4);gateAns=a*b;gateEnt='';drawGate(a+' × '+b)}
+function drawGate(q){const t=$('sgtext'),left=Math.ceil((gateWait-performance.now())/1000);clearTimeout(gateTick);
+  if(left>0){elSA.hidden=true;elSA.style.display='none';t.textContent='Ask a grown-up to help. Try again in '+left+'.';if(setOpen)gateTick=setTimeout(()=>{drawGate();menuFocus()},250);return}
+  if(elSA.hidden){elSA.hidden=false;elSA.style.display='';t.replaceChildren('Grown-ups only. What is ',elSQ,'? ',$SENT);newGate();return}
+  if(q)elSQ.textContent=q;$SENT.textContent=gateEnt}
+function gateKey(k){if(gateOk||gateWait>performance.now())return;
+  if(k==='⌫')gateEnt=gateEnt.slice(0,-1);
+  else if(k!=='✓'){if(gateEnt.length<3)gateEnt+=k}
+  else if(!gateEnt)return;
+  else if(+gateEnt===gateAns){gateOk=true;gateMiss=0;sNav=0;sfx.click();showSet();return}
+  else{nope($SENT);if(++gateMiss>=3){gateMiss=0;gateWait=performance.now()+30000;sNav=0}newGate();menuFocus();return}
+  sfx.click();drawGate()}
 // Our website is the only link out. It sits behind the times question that opens these settings, so it doesn't ask again.
 // In the iOS app GameView.swift hands the address to Safari.
 const WEBSITE={home:'https://2brothersgames.com/',privacy:'https://2brothersgames.com/privacy.html'};
@@ -1832,6 +1851,8 @@ function menuFocus(){document.querySelectorAll('.gfocus').forEach(e=>e.classList
   const els=menuEls();if(els.length){sNav=clamp(sNav,0,els.length-1);els[sNav].classList.add('gfocus');els[sNav].scrollIntoView({block:'nearest'})}}
 function menuInput(a){gNav=true;
   if(setOpen||timesUp){const els=menuEls();if(!els.length)return;
+    if(setOpen&&!gateOk&&els.length>GKEYS.length&&(a==='u'||a==='d')){const n=getComputedStyle(elSA).gridTemplateColumns.split(' ').length; // keypad: up and down change rows (0 is ✕)
+      if(a==='d')sNav=sNav?(sNav+n<=GKEYS.length?sNav+n:sNav):1;else sNav=sNav>n?sNav-n:0;menuFocus();return}
     if(a==='l'||a==='u')sNav=(sNav-1+els.length)%els.length;else if(a==='r'||a==='d')sNav=(sNav+1)%els.length;
     else if(a==='ok'){const el=els[clamp(sNav,0,els.length-1)];if(el)el.click();return}
     else if(a==='back'){if(setOpen)closeSettings();return}
