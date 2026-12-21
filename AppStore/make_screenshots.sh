@@ -24,7 +24,7 @@ s+="<script>\n"+scenes+"</script>\n"
 open(p,'w').write(s)
 P
 swiftc -O AppStore/compose.swift -o $work/compose 2>/dev/null
-port=8817; (cd $work && python3 -m http.server $port >/dev/null 2>&1) & server=$!
+port=8817; (cd $work && exec python3 -m http.server $port >/dev/null 2>&1) & server=$!
 trap "kill $server 2>/dev/null" EXIT
 sleep 1
 chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
