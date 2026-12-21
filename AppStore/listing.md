@@ -111,7 +111,7 @@ https://2brothersgames.com/privacy.html
 2026 2 Brothers Games LLC
 ```
 
-**Screenshots:** ready in `AppStore/screenshots/`. Upload the `iPhone 6.9-inch` set under iPhone and the `iPad 13-inch` set under iPad, in number order. App Store Connect shrinks them for the smaller iPhones and iPads itself. To make them again after the game changes, ask Claude to "remake the App Store pictures" (it runs `AppStore/make_screenshots.sh`).
+**Screenshots:** ready in `AppStore/screenshots/`. Upload the `iPhone 6.3-inch` set under iPhone "medium display" (Apple requires this one), the `iPhone 6.9-inch` set under iPhone "large display" in Media Manager, and the `iPad 13-inch` set under iPad, in number order. App Store Connect shrinks them for smaller devices itself. To make them again after the game changes, ask Claude to "remake the App Store pictures" (it runs `AppStore/make_screenshots.sh`).
 
 ## Notes for the reviewer
 

@@ -33,7 +33,7 @@ shot() {  # <scene> <window size> <pixel scale> <name>
     --force-device-scale-factor=$3 --enable-unsafe-swiftshader --virtual-time-budget=14000 \
     --screenshot=$work/$4-$1.png "http://localhost:$port/index.html?shot=$1&w=3000" >/dev/null 2>&1
 }
-for n in 1 2 3 4 5; do shot $n 956,440 3 iphone; shot $n 1376,1032 2 ipad; done
+for n in 1 2 3 4 5; do shot $n 956,440 3 iphone; shot $n 874,402 3 medium; shot $n 1376,1032 2 ipad; done
 
 make_set() {   # <captured> <output folder> <width> <height>
   out="AppStore/screenshots/$2"; rm -rf "$out"; mkdir -p "$out"
@@ -46,5 +46,6 @@ make_set() {   # <captured> <output folder> <width> <height>
   c $1 5 5-snow          1fb59a 0b6f86 "Find baby animals|in every land"
 }
 make_set iphone "iPhone 6.9-inch" 2868 1320
+make_set medium "iPhone 6.3-inch" 2622 1206
 make_set ipad   "iPad 13-inch"    2752 2064
 echo "Done: AppStore/screenshots"
