@@ -33,7 +33,7 @@ Zoom around a little brick island and watch cars burst into a shower of toy bric
 ```
 Zoom around a little brick island and watch cars burst into a shower of toy bricks!
 
-Brick Town Smash is a bright, silly driving game for kids aged 5 to 10. There are no levels to fail and no way to lose. If your car breaks, you hop out, find another and keep going.
+Brick Town Smash is a bright, silly driving game for kids and families. There are no levels to fail and no way to lose. If your car breaks, you hop out, find another and keep going.
 
 DRIVE AND SMASH
 • Bump into cars, boxes and fences and watch them pop into bricks
@@ -45,7 +45,7 @@ DRIVE AND SMASH
 • Taxis, police cars, fire trucks, a monster truck, a big SUV and more
 • Open mystery boxes for a surprise car
 • Hunt for six hidden cars tucked away around the island
-• Paint your car, add stripes, stars, hearts or rainbows, and put your own name on the licence plate
+• Paint your car, add stripes, stars, hearts or rainbows, and put a fun word on the license plate
 
 GROW YOUR ISLAND
 • Collect coins as you drive
@@ -70,7 +70,6 @@ Questions are read out loud, so kids don't need to read. The questions get harde
 MADE WITH FAMILIES IN MIND
 • No ads and nothing to buy inside the game
 • No accounts, chat or sign-ups
-• No personal information collected
 • Progress syncs between your family's iPhone and iPad with iCloud
 • Works offline, so it's great for car trips and flights
 • Grown-up settings behind a times question: play timer, low sound mode, music on or off, and calmer motion
@@ -78,13 +77,21 @@ MADE WITH FAMILIES IN MIND
 • Plays with touch, a game controller or a keyboard
 • Made for iPad and iPhone. Best on an iPad held sideways
 
+PRIVACY FOR KIDS
+• No personal information collected from anyone, including children
+• No tracking, and no name, location or device details sent
+• The game sends us a few anonymous gameplay counts, such as which car was driven or if something went wrong. We use them only to improve the game
+• Nothing is sent when you play offline
+• The only links out are our website and privacy policy, behind the grown-up question
+• Full details: https://2brothersgames.com/privacy.html
+
 Questions or ideas? Write to us at hello@2brothersgames.com.
 ```
 
 **Keywords** (100 bytes, commas and no spaces)
 
 ```
-car,cars,kids,driving,crash,bricks,truck,monster,dino,spelling,math,learning,offline,toddler,boys
+car,cars,kids,driving,crash,bricks,truck,monster,dino,spelling,math,learning,offline,family,boys
 ```
 
 **Support URL**
@@ -129,8 +136,19 @@ Cars are empty toy-brick models. When they crash they burst into bricks. There a
 PARENTAL GATE
 The settings gear opens the grown-up settings after a times question (for example 13 × 4, typed on a keypad, with no answers to choose from). Three wrong answers in a row mean a 30 second wait. Only behind that question are the play timer, sound options, motion setting, and the only two links out of the app: our website (https://2brothersgames.com/) and privacy policy. They open in Safari.
 
-ANALYTICS
-The app has no analytics, advertising or crash reporting SDK. It sends a few anonymous gameplay counts: the game was opened, which car was driven first, the garage, Learn and play, a mystery box or a hidden car was found, which land was visited, how long a session lasted (in ranges), and a short fixed message if the game freezes, runs very slowly, loses its 3D picture or is restarted by iOS. It sends no names, no licence plate text, no device or advertising identifiers, no location and no device model. The counts go to our own relay server, which removes the IP address and passes them to Plausible Analytics. Nothing is sent when the device is offline. Our privacy policy describes this: https://2brothersgames.com/privacy.html
+KIDS CATEGORY, GUIDELINES 1.3 AND 5.1.4
+1. Third-party analytics: there is no third-party analytics SDK or code in the app. It sends a few anonymous gameplay counts, written by us, and we use Plausible Analytics (plausible.io) to count them. The complete list:
+- Play was tapped, and whether Learn and play is on or was switched
+- Which type of car was driven
+- The garage, grown-up settings, a mystery box or a hidden car was opened or found
+- Which land or area was visited
+- A session ended: minutes, smashes, zaps and right answers, each as a range (for example "<5")
+- Something went wrong: a short technical message and line number, with any quoted text removed
+Never sent: names, license plate text, location, device model, system version, IDFA, or any user or device identifier. No cookies. The app identifies itself only as "BrickTownSmash" on every device.
+2. Third-party advertising: none. No ads or ad SDKs.
+3. Sharing: only with two providers that process the counts for us. Cloudflare hosts our relay, which sees the connection's IP address like any server, removes it, and does not log or store it. Plausible stores the counts in the EU and never receives the IP address. Counts are used only to improve and fix the game, never for ads, tracking or profiles.
+4. Other data collection: none. If a parent has turned on Share With App Developers, Apple may give us its standard crash reports.
+The app has no accounts, chat or social features and asks for no permissions. Privacy policy, including COPPA: https://2brothersgames.com/privacy.html
 
 ICLOUD
 Progress (coins, cars, lands, Learn and play level) is copied to the family's own iCloud key-value storage so it syncs between their devices. We can't see it.
