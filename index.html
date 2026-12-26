@@ -57,6 +57,9 @@ body{background:var(--sky);color:var(--ink);font-family:var(--font-display);font
 .btn{position:absolute;border-radius:50%;border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink);color:var(--ink);
   font:700 18px/1 var(--font-display);display:grid;place-items:center;text-align:center;padding:0;touch-action:none;opacity:.92}
 .btn.on{transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}
+/* every other button pushes in while a finger is on it and pops back up on the lift */
+button.down,button:not(.btn):active{translate:0 4px;filter:brightness(.92);box-shadow:0 1px 0 var(--ink)!important}
+button#gplate:active,button.gcol:active{box-shadow:none!important}
 #bGas,#bJump{width:96px;height:96px;right:calc(var(--sr) + 18px);bottom:calc(var(--sb) + 22px);background:var(--brick-green);font-size:24px}
 #bBrake{width:72px;height:72px;right:calc(var(--sr) + 126px);bottom:calc(var(--sb) + 16px);background:var(--brick-red);color:var(--paper)}
 #bFire{width:80px;height:80px;right:calc(var(--sr) + 26px);bottom:calc(var(--sb) + 134px);background:var(--brick-yellow);font-size:20px}
@@ -74,7 +77,6 @@ body.touch:not(.pad) #boostPill{display:none}
 #hudR{display:flex;align-items:center;gap:12px}
 #bGarage{pointer-events:auto;width:58px;height:58px;border-radius:50%;border:3px solid var(--ink);background:var(--paper);box-shadow:0 4px 0 var(--ink);
   font-size:28px;display:grid;place-items:center;padding:0;cursor:pointer;touch-action:none}
-#bGarage:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 #bGarage{position:relative}
 #bGarage::after{content:'Mods & upgrades';position:absolute;top:calc(100% + 2px);left:50%;transform:translateX(-50%);white-space:nowrap;font-family:var(--font-display);font-weight:700;font-size:12px;line-height:1;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:9px;padding:3px 7px;pointer-events:none}
 /* garage */
@@ -110,7 +112,6 @@ body.touch:not(.pad) #boostPill{display:none}
 .gcol.locked b{opacity:.55}
 .gfocus{outline:5px solid var(--brick-blue);outline-offset:3px;border-radius:16px}
 #gdrive{align-self:center;font:700 26px/1 var(--font-display);background:var(--brick-green);color:var(--ink);border:4px solid var(--ink);border-radius:18px;padding:12px 40px;box-shadow:0 6px 0 var(--ink);cursor:pointer}
-#gdrive:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
 #gbot{display:flex;justify-content:center;align-items:center;gap:18px}
 #gplate{position:relative;padding:0;border:0;background:none;cursor:pointer;line-height:0}
 #gplate canvas{width:128px;height:56px;border-radius:10px;box-shadow:0 4px 0 var(--ink)}
@@ -123,13 +124,11 @@ body.touch:not(.pad) #boostPill{display:none}
 #pkeys{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;overflow-y:auto;padding:6px 6px 10px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .pkey{width:50px;height:50px;border:3px solid var(--ink);border-radius:13px;background:#dff3ff;box-shadow:0 4px 0 var(--ink);color:var(--ink);font:700 25px/1 var(--font-display);padding:0;cursor:pointer}
 .pkey.emo{background:#fff1cf}
-.pkey:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 @media (max-height:430px){#gplate canvas{width:100px;height:44px}#pcard{padding:8px 12px;gap:4px}#ptop canvas{width:128px;height:56px}.pkey{width:46px;height:46px}#pkeys{gap:6px}}
 #lplay{font:700 20px/1 var(--font-display);background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:18px;padding:10px 18px;box-shadow:0 5px 0 var(--ink);cursor:pointer;touch-action:none}
 #playrow{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
 #lplay.on{background:var(--brick-yellow)}
 #bLearn{pointer-events:auto;width:58px;height:58px;border-radius:50%;border:3px solid var(--ink);background:var(--paper);box-shadow:0 4px 0 var(--ink);font-size:28px;display:grid;place-items:center;padding:0;cursor:pointer;touch-action:none}
-#bLearn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 #bLearn.on,#glearn.on{background:var(--brick-yellow)}
 #learn{position:fixed;z-index:3;left:50%;transform:translateX(-50%);top:calc(var(--st) + 78px);display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);box-sizing:border-box;
   background:var(--paper);border:4px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:6px 20px 6px 6px;font-size:30px;line-height:1.1;pointer-events:none;white-space:nowrap}
@@ -195,7 +194,6 @@ h1{margin:0;font-size:clamp(40px,11vw,84px);line-height:.92;color:var(--brick-ye
 h1 span{color:var(--brick-red)}
 #go{font:700 28px/1 var(--font-display);background:var(--brick-green);color:var(--ink);border:4px solid var(--ink);border-radius:20px;
   padding:16px 34px;box-shadow:0 7px 0 var(--ink);cursor:pointer}
-#go:active{transform:translateY(5px);box-shadow:0 2px 0 var(--ink)}
 #go:focus-visible{outline:4px solid var(--paper);outline-offset:3px}
 #how{background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:10px 16px;font-size:15px;font-weight:500;line-height:1.45;box-shadow:0 5px 0 var(--ink)}
 #how b{font-weight:700}
@@ -1585,7 +1583,7 @@ const btnOffs=[];
 function releaseTouch(){joyOff();lookId=-1;for(const f of btnOffs)f()}
 // double check against the fingers the phone says are really down
 const touchCheck=e=>{const on=new Set();for(const t of e.touches)on.add(t.target);if(!on.size){releaseTouch();return}
-  if(joy.id!==-1&&!on.has(jz))joyOff();for(const f of btnOffs)if(!on.has(f.el)&&!on.has(f.el.firstElementChild))f()};
+  if(joy.id!==-1&&!on.has(jz))joyOff();for(const f of btnOffs)if(![...on].some(t=>f.el.contains(t)))f()};
 for(const ev of['touchend','touchcancel'])document.addEventListener(ev,touchCheck,{passive:true,capture:true});
 window.addEventListener('blur',releaseTouch);window.addEventListener('pagehide',releaseTouch);document.addEventListener('visibilitychange',releaseTouch);
 const lz=$('lookzone');let lookId=-1,lpx=0,lpy=0;
@@ -1595,8 +1593,18 @@ const lookEnd=e=>{if(e.pointerId===lookId)lookId=-1};lz.addEventListener('pointe
 function bindBtn(id,down,up){const el=$(id);
   el.addEventListener('pointerdown',e=>{usingTouch();el.classList.add('on');down();e.preventDefault()});
   const u=()=>{el.classList.remove('on');up&&up()};u.el=el;btnOffs.push(u);el.addEventListener('lostpointercapture',u);el.addEventListener('pointerup',u);el.addEventListener('pointercancel',u);el.addEventListener('pointerleave',u)}
+// Lift to press: a tap button only pushes in when touched, and does its job when the finger lifts. Slide off it first and nothing happens.
+// Go, stop and pew stay on bindBtn because they work for as long as they are held.
+function onLift(id,fn,drive){const el=$(id);let pid=null;
+  const over=e=>{const r=el.getBoundingClientRect();return r.width>0&&e.clientX>r.left-14&&e.clientX<r.right+14&&e.clientY>r.top-14&&e.clientY<r.bottom+14};
+  const off=()=>{pid=null;el.classList.remove('down')};off.el=el;btnOffs.push(off);
+  el.addEventListener('pointerdown',e=>{e.preventDefault();if(e.button>0||pid!==null)return;if(drive)usingTouch();pid=e.pointerId;el.classList.add('down');try{el.setPointerCapture(pid)}catch(_){ }});
+  el.addEventListener('pointermove',e=>{if(e.pointerId===pid)el.classList.toggle('down',over(e))});
+  el.addEventListener('pointerup',e=>{if(e.pointerId!==pid)return;const ok=over(e);off();if(ok)fn()});
+  for(const ev of['pointercancel','lostpointercapture'])el.addEventListener(ev,e=>{if(e.pointerId===pid)off()})}
 bindBtn('bGas',()=>tb.gas=true,()=>tb.gas=false);bindBtn('bBrake',()=>tb.brake=true,()=>tb.brake=false);
-bindBtn('bFire',()=>tb.fire=true,()=>tb.fire=false);bindBtn('bJump',()=>{tJump=true});bindBtn('bAct',()=>{tAct=true});bindBtn('bSiren',()=>{tSiren=true});bindBtn('bBoost',()=>{tBoost=true});
+bindBtn('bFire',()=>tb.fire=true,()=>tb.fire=false);
+onLift('bJump',()=>{tJump=true},true);onLift('bAct',()=>{tAct=true},true);onLift('bSiren',()=>{tSiren=true},true);onLift('bBoost',()=>{tBoost=true},true);
 // desktop mouse look
 let mdown=false;canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')mdown=true});
 window.addEventListener('pointerup',()=>mdown=false);window.addEventListener('pointermove',e=>{if(mdown&&e.pointerType==='mouse'){dragX+=e.movementX;dragY+=e.movementY}});
@@ -1845,8 +1853,8 @@ $('sWeb').addEventListener('click',()=>{sfx.click();openWebsite('home')});
 $('sPriv').addEventListener('click',()=>{sfx.click();openWebsite('privacy')});
 $('tuMore').addEventListener('click',()=>openSettings());
 for(const el of[elG,elS,elTU])el.addEventListener('click',()=>{const a=document.activeElement;if(a&&a.blur)a.blur()},true);
-$('bGarage').addEventListener('pointerdown',e=>{e.preventDefault();openGarage()});
-$('bSet').addEventListener('pointerdown',e=>{e.preventDefault();openSettings()});
+onLift('bGarage',()=>openGarage());
+onLift('bSet',()=>openSettings());
 function menuEls(){const root=setOpen?elS:timesUp?elTU:null;if(!root)return[];return[...root.querySelectorAll('button')].filter(b=>b.offsetParent!==null)}
 function menuFocus(){document.querySelectorAll('.gfocus').forEach(e=>e.classList.remove('gfocus'));if(!gNav)return;
   if(plateOpen&&garageOpen&&!setOpen){const el=plateEls()[pNav];el.classList.add('gfocus');el.scrollIntoView({block:'nearest'});return}
@@ -1994,9 +2002,9 @@ function updateLearn(dt){
   L.relocT-=dt;if(L.relocT<=0){L.relocT=2;if(L.task.k!=='color')followBubs(px,pz)}
   L.tidyT=(L.tidyT||0)-dt;if(L.tidyT<=0){L.tidyT=.25;if(L.task.k!=='color')tidyBubs(px,pz)}
   if(L.task.k==='color'){L.spawnT-=dt;if(L.spawnT<=0){L.spawnT=6;if(!nearCol(L.task.col,120))ensureTargets(L.task.col)}}}
-$('lsay').addEventListener('pointerdown',e=>{e.preventDefault();if(L.task){lsay(L.task.say,true);popLearn()}});
-$('bLearn').addEventListener('pointerdown',e=>{e.preventDefault();setLearn(!save.learn)});
-$('lplay').addEventListener('pointerdown',e=>{e.preventDefault();setLearn(!save.learn)});
+onLift('lsay',()=>{if(L.task){lsay(L.task.say,true);popLearn()}});
+onLift('bLearn',()=>setLearn(!save.learn));
+onLift('lplay',()=>setLearn(!save.learn));
 learnBtns();
 
 /* ---------- player licence plate ---------- */
