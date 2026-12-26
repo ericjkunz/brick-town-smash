@@ -366,7 +366,7 @@ function persist(){const pj=progJSON();if(pj!==progLast){progLast=pj;save.t=Math
   if(h&&pj!==cloudLast){cloudLast=pj;const o={t:save.t||0};for(const k of PROG)o[k]=save[k];try{h.postMessage(JSON.stringify(o))}catch(_){}}}
 
 /* ---------- world data ---------- */
-const S=64,RW=14,NR=7,HALF=192,LIM=268,BX=468,BZ=446;
+const S=64,RW=14,NR=7,HALF=192,LIM=268,BX=588,BZ=566,XR=532; // BX, BZ: the far edges of the lands; XR: how far out their cross roads are
 const road=i=>(i-3)*S;
 // The town is an island. Each land below is bought in the garage, rises out of the sea and then joins the map.
 // open = the player can drive there; dir = which side of town it is on.
@@ -387,8 +387,10 @@ function clampMap(o,m){const l=LIM-m,ax=Math.abs(o.x),az=Math.abs(o.z);let nx=ax
   nx=Math.min(nx,(o.x>0?LANDS.dino:LANDS.meadow).open?BX-m:l);nz=Math.min(nz,(o.z>0?LANDS.snow:LANDS.trop).open?BZ-m:l);
   let hit=0;if(nx<ax){o.x=o.x<0?-nx:nx;hit|=1}if(nz<az){o.z=o.z<0?-nz:nz;hit|=2}return hit}
 // rolling hills (meadow), mounds and the volcano (dino land); everywhere else is flat
-const HILLS=[[-330,-62,46,8],[-415,-70,44,9],[-365,-165,60,12],[-300,-215,34,5],[-430,-215,38,7],[-320,62,44,7],[-405,72,50,10],[-340,170,56,11],[-425,190,44,8],[-290,215,30,5]],
-  MOUNDS=[[300,70,24,4],[350,120,34,6],[430,60,32,6],[300,190,34,6],[400,200,44,8],[290,-225,28,4.5]];
+const HILLS=[[-330,-62,46,8],[-415,-70,44,9],[-365,-165,60,12],[-300,-215,34,5],[-430,-215,38,7],[-320,62,44,7],[-405,72,50,10],[-340,170,56,11],[-425,190,44,8],[-290,215,30,5],
+  [-492,-72,30,6],[-492,92,30,7],[-525,-222,42,9],[-530,222,40,9],[-566,60,20,3.5]],
+  MOUNDS=[[300,70,24,4],[350,120,34,6],[430,60,32,6],[300,190,34,6],[400,200,44,8],[290,-225,28,4.5],
+  [492,75,30,5],[495,-95,28,4.5],[525,220,42,8],[528,-222,40,7]];
 const VOL={x:375,z:-120,r:78,rim:16,sl:.33};VOL.h=VOL.sl*(VOL.r-VOL.rim);VOL.f=VOL.h-2.2;
 function bumpH(a,x,z){let h=0;for(let i=0;i<a.length;i++){const q=a[i],dx=x-q[0],dz=z-q[1],d2=dx*dx+dz*dz;if(d2<q[2]*q[2])h+=q[3]*(.5+.5*Math.cos(PI*Math.sqrt(d2)/q[2]))}return h}
 function volH(d){return d>=VOL.r?0:d>=VOL.rim?VOL.sl*(VOL.r-d):Math.max(VOL.f,VOL.h-(VOL.rim-d)*.35)}
@@ -723,6 +725,36 @@ let windBlades=null,lavaMesh=null;const lavaMat=new T.MeshLambertMaterial({color
   scat('dino',14,1.8,(x,z)=>addProp('rocks',x,z,R(0,6)));scat('dino',12,1.6,(x,z)=>addProp('crystal',x,z,R(0,6)));scat('dino',16,1.6,(x,z)=>addProp('fern',x,z,R(0,6)));
   scat('dino',7,4,(x,z)=>{for(let k=-1;k<=1;k++)addCoin(x+k*3.5,1,z)});
   landDone(LANDS.meadow);landDone(LANDS.dino);
+
+  // ---- the far part of every land: the roads carry on past the archways to a cross road with a turning circle at each end ----
+  // d = how far out from town, q = how far along the shore
+  terrain('meadow',-590,-470,-270,270,(x,z)=>bumpH(HILLS,x,z),0x74d656,0x66c94b);terrain('dino',470,590,-270,270,(x,z)=>bumpH(MOUNDS,x,z),0xd8a868,0xcf9c5c);
+  const FAR={};
+  for(const k of LANDK){const [dx,dz]=LANDS[k].dir,at=(d,q)=>dx?[dx*d,q]:[q,dz*d],g=new Builder(),y=dx?.03:.002,RC=0x6a707c,ends=dx?150:128;
+    const bx=(w,h,l,d,yy,q,c)=>{const [x,z]=at(d,q);g.box(dx?w:l,h,dx?l:w,x,yy,z,c)}; // w goes away from town, l along the shore
+    bx(120,2,572,550,-1.08,0,0xf6e3a8);if(dz)bx(120,.1,516,512,-.035,0,k==='snow'?0xf4f9ff:0xffe7a3);
+    for(const q of dx?[0]:EROADS){bx(XR-RW/2-446,.1,RW,(XR-RW/2+446)/2,y,q,RC);for(let d=446;d<XR-10;d+=6)bx(2.6,.04,.35,d,y+.07,q,C.YEL);for(let i=0;i<3;i++){const [x,z]=at(474+i*5,q);addCoin(x,1,z)}}
+    bx(RW,.1,ends*2,XR,y,0,RC);for(let q=-ends+18;q<=ends-18;q+=6)if(!(dx?[0]:EROADS).some(e=>Math.abs(q-e)<9))bx(.35,.04,2.6,XR,y+.07,q,C.YEL);
+    for(const sg of[-1,1]){const [x,z]=at(XR,sg*ends);g.cyl(15,.1,x,y+.03,z,RC);g.cyl(4.6,.3,x,y+.1,z,C.WHITE);g.cyl(4,.34,x,y+.12,z,{snow:0xdaf6ff,trop:0x7fd65a,meadow:0xffd23f,dino:0xc77dff}[k]);for(let i=0;i<8;i++){const a=i*PI/4;addCoin(x+Math.sin(a)*9.5,1,z+Math.cos(a)*9.5)}resv(x,z,17)}
+    LANDS[k].meshes.push(g.mesh(false));
+    const clear=(d,q,r)=>{if(Math.abs(d-XR)<9+r&&Math.abs(q)<ends+16||(dx?[0]:EROADS).some(e=>Math.abs(q-e)<9+r))return false;const [x,z]=at(d,q);return!RES.some(o=>{const ex=x-o[0],ez=z-o[1];return ex*ex+ez*ez<(o[2]+r)*(o[2]+r)})};
+    FAR[k]=(n,r,fn)=>{let c=0,t=0;while(c<n&&t++<n*40){const d=dx?R(462,582):R(442,560),q=R(-250,250);if(!clear(d,q,r))continue;const [x,z]=at(d,q);resv(x,z,r);fn(x,z);c++}};
+    for(const [d,q,h] of [[520,40,1],[544,-60,-1]]){const [x,z]=at(d,q);slots.push({x,z,h:dx?(h>0?0:PI):h*PI/2});resv(x,z,5)}}
+  const farRamp=(x,z,a,col)=>{addRamp(landB(landOf(x,z),x,z),x,z,a,12,8,3.5,col);const s=Math.sin(a),c=Math.cos(a);resv(x+s*6,z+c*6,10);resv(x+s*30,z+c*30,14);for(let k=0;k<4;k++)addCoin(x+s*(14+k*3.5),5.2-k*.5,z+c*(14+k*3.5))};
+  farRamp(205,455,0,0x9fe8ff);farRamp(-205,-455,PI,0xff5fa2);farRamp(-557,104,0,0xffd23f);farRamp(557,104,0,0x2ec4b6);
+  farBarn('snow',60,555,PI,pine);farBarn('trop',-60,-555,0,palm);farBarn('meadow',-566,-40,PI/2,roundTree);farBarn('dino',566,-40,-PI/2,spikeTree);
+  for(const [x,z,a] of [[-64,486,0],[205,530,-PI/2]]){igloo(landB('snow',x,z),x,z,a);resv(x,z,8);homeSpots.push({type:'igloo',land:'snow',x,z,a})}
+  hut(landB('trop',64,-486),64,-486);resv(64,-486,8);
+  for(const [x,z] of [[566,66],[482,148]]){put('dino',x,z,(b)=>nest(b,x,z),.1);resv(x,z,6);homeSpots.push({type:'nest',land:'dino',x,z})}
+  for(const k of LANDK){FAR[k](6,4,(x,z)=>crSpots.push({x,z,reg:k}));FAR[k](4,4,(x,z)=>{for(let i=-1;i<=1;i++)addCoin(x+i*3.5,1,z)})}
+  const farT=(k,n,r,tf,a,b0)=>FAR[k](n,r,(x,z)=>put(k,x,z,(b)=>tf(b,x,z,R(a,b0)),.15)),farP=(k,n,r,t)=>FAR[k](n,r,(x,z)=>addProp(t,x,z,R(0,6)));
+  farT('snow',42,3,pine,.85,1.4);farP('snow',10,2,'snowpile');farP('snow',6,2,'gift');farP('snow',6,2,'iceblock');
+  FAR.trop(9,6,(x,z)=>landB('trop',x,z).box(R(8,15),.06,R(8,15),x,.03,z,0x7fd65a));farT('trop',34,3,palm,.85,1.3);farP('trop',7,2,'umbrella');farP('trop',6,2.6,'sandcastle');farP('trop',5,2,'beachball');farP('trop',5,2,'surfboard');
+  farT('meadow',26,3,roundTree,.9,1.4);farP('meadow',8,2.6,'hay');FAR.meadow(10,1.4,(x,z)=>addProp('sunflower',x,z,R(-.6,.6)));farP('meadow',6,1.6,'mushroom');
+  FAR.meadow(80,.6,(x,z)=>{const c=pick([0xff5fa2,0xffd23f,0xffffff,0xff8c1a,0xb47bff,0x7fd8ff]);put('meadow',x,z,(b)=>{b.box(.14,.6,.14,x,.3,z,0x2fa84f);b.box(.55,.4,.55,x,.75,z,c)})});
+  farT('dino',16,3.4,fernTree,.9,1.35);farT('dino',12,2.6,spikeTree,.9,1.4);FAR.dino(7,3,(x,z)=>put('dino',x,z,(b)=>boulder(b,x,z,R(.7,1.3))));
+  farP('dino',8,1.8,'rocks');farP('dino',7,1.6,'crystal');farP('dino',9,1.6,'fern');
+  for(const k of LANDK)landDone(LANDS[k]);
 }
 for(const s of slots)s.land=landOf(s.x,s.z);
 // gates: a striped barrier and a picture sign on the shore where each road meets the sea
@@ -1062,7 +1094,7 @@ const boxMat=new T.MeshLambertMaterial({color:0xffffff,emissive:0x222222}),beamM
   x.fillStyle='#1d2433';x.font='bold 96px "Arial Rounded MT Bold",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('?',64,70);
   boxMat.map=new T.CanvasTexture(cv);
   const bg=new T.BoxGeometry(2.4,2.4,2.4),cg=new T.CylinderGeometry(1.5,1.5,60,10,1,true);
-  for(const [bx,bz] of[[32,0],[-128,-128],[128,-128],[-128,128],[128,128],[0,-64],[-64,64],[0,372],[0,-372],[366,0],[-385,0]]){
+  for(const [bx,bz] of[[32,0],[-128,-128],[128,-128],[-128,128],[128,128],[0,-64],[-64,64],[0,372],[0,-372],[366,0],[-385,0],[0,XR],[0,-XR],[XR,0],[-XR,0]]){
     const g=new T.Group(),cube=new T.Mesh(bg,boxMat);cube.castShadow=true;g.add(cube);g.position.set(bx,2.3,bz);scene.add(g);
     const beam=new T.Mesh(cg,beamMat);beam.position.set(bx,32,bz);scene.add(beam);
     mystery.push({x:bx,z:bz,land:landOf(bx,bz),g,beam,on:true,t:0})}
@@ -1356,7 +1388,9 @@ function addMon(kind,reg,pal){const k=CRK[kind],mat=new T.MeshLambertMaterial({v
  ['crab','trop',[0xff5a4a,0xff9a8a,0]],['crab','trop',[0xff8c1a,0xffc27a,0]],['crab','trop',[0xff6fb0,0xffb4d6,0]],['gator','trop',[0x4fae4a,0xd9efa0,0x2f7d3a]],['gator','trop',[0x2fa89a,0xd2f5d8,0xffd23f]],
  ['lady','meadow',[0xe23b3b,0x3a3f48,0xffd23f]],['lady','meadow',[0xff8c1a,0x3a3f48,0x7fd8ff]],['bee','meadow',[0xffd21f,0xe4f6ff,0xff8c1a]],['grub','meadow',[0x8fdc4a,0xffe14d,0xff5fa2]],
  ['horse','meadow',[0xa9683a,0xf3dcc0,0x4a2b18]],['horse','meadow',[0xf6ead8,0xffc9dd,0xff8fc7]],
- ['long','dino',[0x5bc0eb,0xd4f4ff,0xffd23f]],['long','dino',[0x9b6bdf,0xe0ccff,0xff8fc7]],['trike','dino',[0xff8c42,0xffe0b0,0x2ec4b6]],['trike','dino',[0x6cc551,0xd8ffb8,0xff5fa2]],['dino','dino',[0xe2574c,0xffd0c4,0xffd23f]],['dino','dino',[0x2ec4b6,0xc8fff4,0xff8c1a]]].forEach(a=>addMon(...a));
+ ['long','dino',[0x5bc0eb,0xd4f4ff,0xffd23f]],['long','dino',[0x9b6bdf,0xe0ccff,0xff8fc7]],['trike','dino',[0xff8c42,0xffe0b0,0x2ec4b6]],['trike','dino',[0x6cc551,0xd8ffb8,0xff5fa2]],['dino','dino',[0xe2574c,0xffd0c4,0xffd23f]],['dino','dino',[0x2ec4b6,0xc8fff4,0xff8c1a]],
+ ['bear','snow',[0xfff4e2,0xe6d4bc,0xffd23f]],['penguin','snow',[0x2d3550,0,0x7fd8ff]],['crab','trop',[0xffd23f,0xfff0b0,0]],['gator','trop',[0x4fae4a,0xd9efa0,0xff5fa2]],
+ ['bee','meadow',[0xffd21f,0xe4f6ff,0xff5fa2]],['lady','meadow',[0xff5fa2,0x3a3f48,0xffffff]],['trike','dino',[0x5bc0eb,0xd4f4ff,0xffd23f]],['long','dino',[0x6cc551,0xd8ffb8,0xff8c1a]]].forEach(a=>addMon(...a));
 function monSpot(m,minD){if(m.reg!=='town'&&!LANDS[m.reg].open)return null;const cand=crSpots.filter(s=>s.reg===m.reg&&dist2P(s.x,s.z)>minD&&!mons.some(o=>o!==m&&o.on&&Math.abs(o.hx-s.x)<6&&Math.abs(o.hz-s.z)<6));return cand.length?rpick(cand):null}
 function placeMon(m,s){m.x=m.hx=m.tx=s.x;m.z=m.hz=m.tz=s.z;m.y=groundH(s.x,s.z);m.vy=7;m.hp=m.maxhp;m.on=true;m.g.visible=true;m.g.position.set(m.x,m.y,m.z);m.g.rotation.set(0,m.face,0);m.kx=m.kz=0;puff(m.x,m.y+1,m.z,0xffffff,5)}
 const crSay=(m,d)=>m.kind==='robot'?sfx.beep(d):sfx.giggle(d);
@@ -1908,7 +1942,7 @@ const lhides=(px,pz,a,b)=>{const ax=a.x-px,az=a.z-pz,bx=b.x-px,bz=b.z-pz,A=Math.
 function lspot(minD,maxD,avoid,fwd,val){const px=P.car?P.car.x:P.x,pz=P.car?P.car.z:P.z;
   const me={x:0,z:0},bub=val!==undefined,N=bub?700:400; // bubbles look harder for a spot of their own
   for(let k=0;k<N;k++){let x,z,h=null;const strict=fwd&&k<300;
-    if(k<250){const r=Math.random();if(r<.4){x=road(ri(0,NR-1));z=rr(-196,196);h=0}else if(r<.8){z=road(ri(0,NR-1));x=rr(-196,196);h=PI/2}else{const l=LANDS[rpick(LANDK)],t=rr(205,435);if(l.dir[1]){x=rpick(EROADS);z=l.dir[1]*t;h=0}else{x=l.dir[0]*t;z=0;h=PI/2}}}
+    if(k<250){const r=Math.random();if(r<.4){x=road(ri(0,NR-1));z=rr(-196,196);h=0}else if(r<.8){z=road(ri(0,NR-1));x=rr(-196,196);h=PI/2}else{const l=LANDS[rpick(LANDK)],t=rr(205,520);if(Math.random()<.25){const q=rr(-135,135);if(l.dir[1]){x=q;z=l.dir[1]*XR;h=PI/2}else{x=l.dir[0]*XR;z=q;h=0}}else if(l.dir[1]){x=rpick(EROADS);z=l.dir[1]*t;h=0}else{x=l.dir[0]*t;z=0;h=PI/2}}}
     else{const a=fwd?Math.atan2(fwd.x,fwd.z)+rr(-1,1):rr(0,2*PI),d=rr(minD,maxD);x=px+Math.sin(a)*d;z=pz+Math.cos(a)*d}
     const d=Math.hypot(x-px,z-pz);if(d<minD||d>maxD)continue;
     if(strict&&((x-px)*fwd.x+(z-pz)*fwd.z)/d<.45)continue;
