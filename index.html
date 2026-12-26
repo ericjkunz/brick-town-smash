@@ -506,6 +506,25 @@ function igloo(b,x,z,a){const s=Math.sin(a),c=Math.cos(a);
   addBox(x-4,x+4,z-4,z+4,4.6)}
 function hut(b,x,z){b.box(7,3.2,7,x,1.6,z,0xc98b4f);for(const sx of[-1,1])for(const sz of[-1,1])b.box(.5,3.3,.5,x+sx*3.4,1.65,z+sz*3.4,0x8a5a2b);
   b.box(2,2.4,.3,x,1.2,z+3.55,0x5a3a20);b.pyr(7.6,3.4,x,3.2+1.7,z,0xe8c36a);addBox(x-3.5,x+3.5,z-3.5,z+3.5,6)}
+// entrance arches over the roads into the snow and the beach (no random numbers in here, so everything else stays where it was)
+const ARCHZ=275;
+const slant=(b,x,y,z,w,h,d,a,c)=>{const m=new T.Matrix4().makeRotationZ(a).multiply(_m2.makeScale(w,h,d));m.setPosition(x,y,z);b.add(UB,m,c)}; // a box tipped sideways by a
+function iceArch(b,x,z){const N=13,r=11,y=1.2,seg=2*r*Math.tan(PI/2/N)+.12,I=[0x8fdcff,0xb9ecff,0x6fc8f5];
+  for(let k=0;k<N;k++){const a=(k+.5)*PI/N,cx=Math.cos(a),sy=Math.sin(a);slant(b,x+cx*r,y+sy*r,z,2.3,seg,k%2?3:3.4,a,I[k%3]);
+    if(sy>.45)slant(b,x+cx*(r+1.35),y+sy*(r+1.35),z,.7,seg+.1,3.7,a,0xffffff)} // snow on top
+  [[-6,1.1],[-4.2,1.7],[-2.3,1.1],[-.6,1.9],[1.2,1.2],[3,1.8],[4.7,1.1],[6.1,1.4]].forEach(([dx,l],i)=>{const t=y+Math.sqrt(9.85*9.85-dx*dx)+.2,dz=i%2?.7:-.7;b.box(.62,l*.6,.62,x+dx,t-l*.3,z+dz,0xd9f5ff);b.box(.32,l*.5,.32,x+dx,t-l*.8,z+dz,0xffffff)});
+  for(const sg of[-1,1]){b.box(4.4,1.5,4.8,x+sg*r,.7,z,0xffffff);b.box(3.3,.8,3.8,x+sg*r,1.7,z,0xeaf6ff);b.box(.9,3.4,.9,x+sg*(r+2.3),1.5,z+1.3,0x7fd8ff,.5);b.box(.7,2.3,.7,x+sg*(r+2.5),1.1,z-1.4,0xc6f1ff,.9);addBox(x+sg*r-2.1,x+sg*r+2.1,z-2.2,z+2.2,6)}
+  for(let k=0;k<3;k++){const a=k*PI/3;slant(b,x,y+r+4,z,.5,4.4,.5,a,0xffffff);for(const e of[-1,1])slant(b,x-Math.sin(a)*1.5*e,y+r+4+Math.cos(a)*1.5*e,z,1.3,.4,.45,a,0x8fdcff)} // a big snowflake
+  b.box(1.1,1.1,.8,x,y+r+4,z,0x8fdcff);b.box(.6,1.6,.6,x,y+r+1.9,z,0xb9ecff)}
+function palmArch(b,x,z){const FL=[0xff5fa2,0xffd23f,0xffffff,0xff8c1a,0xb47bff],px=t=>10.8-7.4*t*t,py=t=>11.4*t;
+  for(const sg of[-1,1]){const N=10;
+    for(let k=0;k<N;k++){const t=(k+.5)/N,dx=(px((k+1)/N)-px(k/N))*sg,dy=11.4/N;slant(b,x+sg*px(t),py(t),z,1.75-k*.07,Math.hypot(dx,dy)+.12,1.75-k*.07,-Math.atan2(dx,dy),k%2?0xa8743e:0x8f5f30)}
+    const tx=x+sg*3.4,ty=11.6;for(let k=0;k<8;k++){const a=k*PI/4+.2,q=Math.sin(a),w=Math.cos(a);
+      b.box(1.3,.32,4.6,tx+q*2.3,ty+.25,z+w*2.3,0x2fbf4f,a);b.box(1.1,.28,2.4,tx+q*5.2,ty-.35,z+w*5.2,0x27a845,a);b.box(.7,.24,1.2,tx+q*6.7,ty-1.05,z+w*6.7,0x1f9440,a)}
+    b.box(1.5,.7,1.5,tx,ty+.5,z,0x7ed957);for(const [cx,cz] of[[-.7,.5],[.6,.7],[.1,-.8]])b.box(.85,.85,.85,tx+cx,ty-.6,z+cz,0x6b4423);
+    b.box(4,.9,4,x+sg*10.8,.4,z,0xf0cf7a);b.box(2.8,.6,2.8,x+sg*10.8,1.05,z,0xffe7a3);
+    [[1.7,1.5],[-1.5,1.7],[1.4,-1.7],[-1.6,-1.4]].forEach(([fx,fz],i)=>{b.box(.2,.9,.2,x+sg*10.8+fx,1.1,z+fz,0x2fa84f);b.box(.8,.6,.8,x+sg*10.8+fx,1.7,z+fz,FL[i])});addBox(x+sg*10.8-1.7,x+sg*10.8+1.7,z-1.7,z+1.7,6)}
+  for(let k=0;k<9;k++){const u=k/4-1,gy=9.7+u*u*1.5;b.box(.8,.8,.8,x+u*3.2,gy,z+1.1,FL[k%5]);b.box(.34,.34,.9,x+u*3.2,gy,z+1.15,k%5===1?0xff8c1a:0xffd23f);b.box(.8,.8,.8,x+u*3.2,gy,z-1.1,FL[(k+2)%5])}} // a string of flowers
 const barns=[],starGeo=new T.OctahedronGeometry(.95),starMat=new T.MeshLambertMaterial({color:0xffd23f,emissive:0x8a6a00});
 function barn(b,x,z,a){const s=Math.sin(a),c=Math.cos(a),fx=x+s*5.5,fz=z+c*5.5;
   b.box(11,6.5,11,x,3.25,z,0xc0392b);
@@ -614,14 +633,16 @@ for(let bj=0;bj<6;bj++)for(let bi=0;bi<6;bi++){
   for(const [x,z,a] of BARN_SITES){const b=landB(landOf(x,z),x,z),bn=barn(b,x,z,a);resv(x,z,10);resv(x+bn.s*13,z+bn.c*13,8);
     const tf=z>250?pine:z<-250?palm:tree;
     for(const [f,p] of [[-9.5,-4],[-9.5,4],[-2,9.5],[-2,-9.5],[4.5,10],[4.5,-10],[-7.5,10.5],[-7.5,-10.5]])tf(b,x+bn.s*f+bn.c*p,z+bn.c*f-bn.s*p,R(.9,1.2))}
-  function bramp(x,z,a,L,W,H,col){addRamp(landB(landOf(x,z),x,z),x,z,a,L,W,H,col);const s=Math.sin(a),c=Math.cos(a);
-    resv(x+s*L/2,z+c*L/2,L/2+W/2);resv(x+s*(L+24),z+c*(L+24),16);
+  function bramp(x,z,a,L,W,H,col,oz=z){addRamp(landB(landOf(x,z),x,z),x,z,a,L,W,H,col);const s=Math.sin(a),c=Math.cos(a);
+    resv(x+s*L/2,oz+c*L/2,L/2+W/2);resv(x+s*(L+24),oz+c*(L+24),16); // oz: where the ramp used to be, so the trees stay put
     if(H>5){for(const [d,y] of [[6,9],[13,9.8],[21,8.8],[28,6.4]])addCoin(x+s*(L+d),y,z+c*(L+d))}
     else for(let k=0;k<4;k++)addCoin(x+s*(L+2+k*3.5),H+1.7-k*.5,z+c*(L+2+k*3.5))}
+  {const ib=new Builder();for(const rx of EROADS)iceArch(ib,rx,ARCHZ);const m=ib.mesh();m.material=new T.MeshLambertMaterial({vertexColors:true,emissive:0x3d6c86});LANDS.snow.meshes.push(m)} // glows a little, because the side you drive up to is in the shade
+  for(const rx of EROADS){palmArch(landB('trop',rx,-ARCHZ),rx,-ARCHZ)}
   // ice ramps in the snow
-  bramp(0,268,0,18,10,7,0x7fd8ff);bramp(128,285,0,12,8,3.5,0x9fe8ff);bramp(-128,300,0,12,8,3.5,0x9fe8ff);bramp(-190,280,0,12,8,3.2,0xc6f1ff);bramp(176,400,-PI/2,12,8,3.5,0x9fe8ff);
+  bramp(0,335,0,18,10,7,0x7fd8ff,268);bramp(128,345,0,12,8,3.5,0x9fe8ff,285);bramp(-128,355,0,12,8,3.5,0x9fe8ff,300);bramp(-190,280,0,12,8,3.2,0xc6f1ff);bramp(176,400,-PI/2,12,8,3.5,0x9fe8ff);
   // beach ramps
-  bramp(0,-268,PI,18,10,7,0xff8c1a);bramp(128,-285,PI,12,8,3.5,0x2ec4b6);bramp(-128,-300,PI,12,8,3.5,0xff5fa2);bramp(-175,-282,PI,12,8,3.4,0xffd23f);bramp(100,-395,PI/2,12,8,3.5,0x9b6bdf);
+  bramp(0,-335,PI,18,10,7,0xff8c1a,-268);bramp(128,-345,PI,12,8,3.5,0x2ec4b6,-285);bramp(-128,-355,PI,12,8,3.5,0xff5fa2,-300);bramp(-175,-282,PI,12,8,3.4,0xffd23f);bramp(100,-395,PI/2,12,8,3.5,0x9b6bdf);
   for(const [x,z,a] of [[70,345,-PI/2],[-48,322,PI/2],[100,420,PI]]){igloo(landB('snow',x,z),x,z,a);resv(x,z,8);homeSpots.push({type:'igloo',land:'snow',x,z,a})}
   for(const [x,z] of [[75,-350],[155,-410],[-60,-382]]){hut(landB('trop',x,z),x,z);resv(x,z,8)}
   for(const s of [{x:12,z:318,h:0},{x:-116,z:345,h:0},{x:140,z:335,h:PI},{x:12,z:-318,h:PI},{x:-116,z:-350,h:PI},{x:140,z:-340,h:0}]){slots.push(s);resv(s.x,s.z,5)}
@@ -1109,7 +1130,7 @@ const boxMat=new T.MeshLambertMaterial({color:0xffffff,emissive:0x222222}),beamM
   x.fillStyle='#1d2433';x.font='bold 96px "Arial Rounded MT Bold",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('?',64,70);
   boxMat.map=new T.CanvasTexture(cv);
   const bg=new T.BoxGeometry(2.4,2.4,2.4),cg=new T.CylinderGeometry(1.5,1.5,60,10,1,true);
-  for(const [bx,bz] of[[32,0],[-128,-128],[128,-128],[-128,128],[128,128],[0,-64],[-64,64],[0,372],[0,-372],[366,0],[-385,0],[0,XR],[0,-XR],[XR,0],[-XR,0]]){
+  for(const [bx,bz] of[[32,0],[-128,-128],[128,-128],[-128,128],[128,128],[0,-64],[-64,64],[0,445],[0,-445],[366,0],[-385,0],[0,XR],[0,-XR],[XR,0],[-XR,0]]){
     const g=new T.Group(),cube=new T.Mesh(bg,boxMat);cube.castShadow=true;g.add(cube);g.position.set(bx,2.3,bz);scene.add(g);
     const beam=new T.Mesh(cg,beamMat);beam.position.set(bx,32,bz);scene.add(beam);
     mystery.push({x:bx,z:bz,land:landOf(bx,bz),g,beam,on:true,t:0})}
