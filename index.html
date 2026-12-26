@@ -284,7 +284,7 @@ h1 span{color:var(--brick-red)}
     <button id="lplay" type="button">📚 Learn and play: <span id="lstate">off</span></button></div>
     <div id="how">
       <b>Touch:</b> left thumb steers and walks · push it all the way to run · buttons on the right · 🔧 garage · 📚 learn and play<br>
-      <b>Controller:</b> stick to steer · RT go · LT stop · X pew · Y in and out · A jump · B run · RB boost · view siren · menu garage · right stick click learn<br>
+      <b>Controller:</b> <span id="howPad">stick to steer · RT go · LT stop · X pew · Y in and out · A jump · B run · RB boost · view siren · menu garage · right stick click learn</span><br>
       <b>Keys:</b> arrows or WASD · space pew · E in and out · shift run · Q jump · B boost · H siren · G garage · L learn
     </div>
     <div id="rot">Turn your phone sideways for the best view</div>
@@ -1219,7 +1219,7 @@ function carProps(c){const sp=Math.hypot(c.vx,c.vz);if(sp<1.5)return;const sh=Ma
     for(const o of c.offs){const ex=p.x-(c.x+sh*o),ez=p.z-(c.z+ch*o),rs=c.r+p.r;if(ex*ex+ez*ez<rs*rs){smashProp(p,c.vx,c.vz,c===P.car);c.vx*=.95;c.vz*=.95;if(c===P.car){shake=Math.max(shake,.12);buzz('light')}break}}}}
 
 function enterCar(c){statOnce('Drive',{car:c.type});P.car=c;c.ai=false;c.parked=false;c.used=true;c.wps.length=0;P.g.visible=false;sfx.enter();hudDirty=true;camOff=0;
-  if(c.t.siren&&!isTouch)showHint(padSeen?'Press the view button for the siren':'Press H for the siren',4)}
+  if(c.t.siren&&(!isTouch||document.body.classList.contains('pad')))showHint(padSeen?`Press the ${PN.siren} button for the siren`:'Press H for the siren',4)}
 function exitCar(){const c=P.car,sh=Math.sin(c.heading),ch=Math.cos(c.heading),w=c.t.W/2+1.3;
   const cand=[[ch*w,-sh*w],[-ch*w,sh*w],[-sh*(c.t.L/2+1.2),-ch*(c.t.L/2+1.2)],[sh*(c.t.L/2+1.2),ch*(c.t.L/2+1.2)]];
   let o=cand[0];for(const k of cand){if(!pointIn(c.x+k[0],c.y+.5,c.z+k[1])){o=k;break}}
@@ -1613,6 +1613,14 @@ for(const ev of['gesturestart','gesturechange','dblclick','contextmenu'])documen
 document.addEventListener('touchmove',e=>{if(!inMenu(e.target))e.preventDefault()},{passive:false});
 document.addEventListener('touchstart',e=>{if(e.target.id!=='go'&&!inMenu(e.target))e.preventDefault()},{passive:false});
 let padY=false,padA=false,padSeen=false,padSt=false,padSv=false;
+// the tips use the names printed on the controller: Xbox letters, or PlayStation shapes when one of those is connected
+const PADN={xb:{go:'RT',stop:'LT',pew:'X',act:'Y',jump:'A',run:'B',boost:'RB',siren:'view',garage:'menu'},ps:{go:'R2',stop:'L2',pew:'□',act:'△',jump:'✕',run:'○',boost:'R1',siren:'create',garage:'options'}};
+let PN=PADN.xb;
+const padTip=()=>`${PN.go} go · ${PN.stop} stop · ${PN.pew} pew · ${PN.act} in and out · ${PN.jump} jump`;
+function padKind(gp){const id=gp.id||'',n=!/xbox/i.test(id)&&/054c|dualsense|dualshock|playstation|sony|^wireless controller/i.test(id)?/dualshock|0(5c4|9cc)/i.test(id)?PADN.p4:PADN.ps:PADN.xb;if(n===PN)return false;
+  PN=n;$('howPad').textContent=`stick to steer · ${padTip()} · ${PN.run} run · ${PN.boost} boost · ${PN.siren} siren · ${PN.garage} garage · right stick click learn`;return true}
+PADN.p4={...PADN.ps,siren:'share'};
+window.addEventListener('gamepadconnected',e=>padKind(e.gamepad));
 const dzv=v=>Math.abs(v)<.16?0:(v-Math.sign(v)*.16)/.84;
 function readInput(dt){
   let mx=0,my=0,gas=0,brake=0,fire=false,act=keyAct||tAct,jump=keyJump||tJump,hb=false,lx=0,ly=0,garage=keyGarage,siren=keySiren||tSiren,boost=keyBoost||tBoost;keyBoost=tBoost=keyAct=tAct=keyJump=tJump=keyGarage=keySiren=tSiren=false;
@@ -1628,7 +1636,7 @@ function readInput(dt){
   if(gp){const B=i=>gp.buttons[i]?gp.buttons[i].value||(gp.buttons[i].pressed?1:0):0;
     const ax=dzv(gp.axes[0]||0),ay=dzv(gp.axes[1]||0),rx=dzv(gp.axes[2]||0),ry=dzv(gp.axes[3]||0);
     let any=ax||ay||rx||ry;for(let i=0;i<gp.buttons.length;i++)if(B(i)>.3)any=true;
-    if(any&&!document.body.classList.contains('pad')){document.body.classList.add('pad');padSeen=true;showHint('RT go · LT stop · X pew · Y in and out · A jump',6)}
+    const nk=any&&padKind(gp);if(any&&(nk||!document.body.classList.contains('pad'))){document.body.classList.add('pad');padSeen=true;showHint(padTip(),6)}
     if(any&&!started)startGame();
     mx+=ax+(B(15)-B(14));my+=ay+(B(13)-B(12));
     gas=Math.max(gas,B(7),P.car?B(0):0);brake=Math.max(brake,B(6),P.car?B(1):0);
@@ -1670,7 +1678,7 @@ function updateHud(dt){
   if(hintT>0){hintT-=dt;if(hintT<=0)elHint.textContent=''}
   const mode=!started?'':P.car?'car':nearCar?'near':'foot';
   if(mode!==lastMode){lastMode=mode;bGas.hidden=mode!=='car';bBrake.hidden=mode!=='car';bJump.hidden=mode==='car';bAct.hidden=mode==='foot';bAct.textContent=mode==='car'?'Out':'Get in';
-    if(mode==='near'&&!isTouch)showHint(padSeen?'Press Y to get in':'Press E to get in',3);hudDirty=true}
+    if(mode==='near'&&(!isTouch||document.body.classList.contains('pad')))showHint(padSeen?`Press ${PN.act} to get in`:'Press E to get in',3);hudDirty=true}
   const sir=started&&P.car&&P.car.t.siren?(P.car.sirenOn?2:1):0;if(sir!==lastSir){lastSir=sir;bSiren.hidden=!sir;bSiren.classList.toggle('lit',sir===2)}
   // the ⚡ button empties while boosting, then fills up again
   const bd=BOOST[save.boost],bq=started&&P.car&&save.boost?1+(P.car.boostT>0?Math.min(39,Math.round(40*P.car.boostT/bd.d)):boostCd>0?Math.min(39,Math.round(40*(1-clamp(boostCd/bd.r,0,1)))):40):0;
@@ -1753,7 +1761,7 @@ function pickPat(k){const el=elGP.children[PATS.findIndex(a=>a[0]===k)],p=PATS.f
 function pickBoost(i){const p=BPRICE[i];if(i<save.boost){sfx.click();return}
   if(i>save.boost||coinCount<p){nope(elGU.children[i]);return}
   coinCount-=p;save.boost++;boostCd=0;sfx.prize();saveDirty=true;hudDirty=true;refreshGarage();
-  if(save.boost===1)showHint(isTouch&&!padSeen?'Tap ⚡ to boost':padSeen?'Press RB to boost':'Press B to boost',7)}
+  if(save.boost===1)showHint(isTouch&&!padSeen?'Tap ⚡ to boost':padSeen?`Press ${PN.boost} to boost`:'Press B to boost',7)}
 function pickLand(k){const l=LANDS[k];if(l.rise>=0)return;
   if(save.lands.includes(k)){sfx.click();closeGarage(false);goLand(k);toast(l.name+'!');return}
   if(coinCount<l.price){nope(elGL.children[SHOP.indexOf(k)]);return}
