@@ -415,6 +415,13 @@ function rampH(x,z){let h=0;for(let i=0;i<ramps.length;i++){const r=ramps[i],dx=
   if(dx*dx+dz*dz>r.rad2||!landOpen(r.land))continue;const u=dx*r.s+dz*r.c,v=-dx*r.c+dz*r.s;
   if(u>=0&&u<=r.L&&v>=-r.W/2&&v<=r.W/2){const hh=r.H*u/r.L;if(hh>h)h=hh}}return h}
 
+// which face of a ramp did a point run into, moving from (ox,oz) to (x,z)? n points out of the wall, t along it, the way round
+function rampWall(ox,oz,x,z,vx,vz){let b=null,bh=.05;for(const r of ramps){if(!landOpen(r.land))continue;const dx=x-r.x,dz=z-r.z,u=dx*r.s+dz*r.c,v=-dx*r.c+dz*r.s;
+    if(u>=0&&u<=r.L&&Math.abs(v)<=r.W/2&&r.H*u/r.L>bh){bh=r.H*u/r.L;b=r}}
+  if(!b)return null;const dx=ox-b.x,dz=oz-b.z,u=dx*b.s+dz*b.c,v=-dx*b.c+dz*b.s;let nx,nz,tx,tz,d;
+  if(u>b.L){nx=b.s;nz=b.c;tx=-b.c;tz=b.s;d=v<0?-1:1}else{const q=v<0?-1:1;nx=-b.c*q;nz=b.s*q;tx=b.s;tz=b.c;d=-1}
+  const vt=vx*tx+vz*tz;if(Math.abs(vt)>3)d=vt<0?-1:1;return{nx,nz,tx:tx*d,tz:tz*d}}
+
 const props=[],coins=[],slots=[];
 const C={GRAY:0xb8bec9,DGRAY:0x596070,YEL:0xffd23f,RED:0xe23b3b,ORG:0xff8c1a,WHITE:0xf5f5f5,BLUE:0x2a7bff,GREEN:0x29c26a,WOOD:0xb9763f,CRATE:0xd49a55,DK:0x23262d,WIN:0x9fdcff};
 const PROPS={
@@ -640,13 +647,13 @@ for(let bj=0;bj<6;bj++)for(let bi=0;bi<6;bi++){
 }
 { // outskirts: trees, beach ramps, clouds
   const b=new Builder();
-  const outRamps=[[0,228,PI/2],[-228,10,0],[228,-60,PI],[-60,-228,-PI/2]];
+  const outRamps=[[14,228,PI/2],[-228,10,0],[228,-60,PI],[-60,-228,-PI/2]];
   for(const [x,z,a] of outRamps){addRamp(b,x,z,a,12,8,3.6,0x2ec4b6);const s=Math.sin(a),c=Math.cos(a);
     for(let k=0;k<4;k++)addCoin(x+s*(14+k*3.5),5.2-k*.5,z+c*(14+k*3.5));
     addProp('crates',x+s*34,z+c*34,a)}
   let n=0,guard=0;
   while(n<85&&guard++<800){const x=R(-246,246),z=R(-246,246),m=Math.max(Math.abs(x),Math.abs(z));if(m<207)continue;
-    if(outRamps.some(r=>Math.hypot(r[0]-x,r[1]-z)<45)||!free(x,z,2))continue;tree(b,x,z,R(.9,1.5));n++}
+    if(outRamps.some(r=>Math.hypot((r[0]===14?0:r[0])-x,r[1]-z)<45)||!free(x,z,2))continue;tree(b,x,z,R(.9,1.5));n++}
   for(let k=0;k<26;k++){const a=R(0,PI*2),d=R(262,285);const x=Math.sin(a)*d*1.2,z=Math.cos(a)*d*1.2;
     if(Math.max(Math.abs(x),Math.abs(z))>262&&Math.max(Math.abs(x),Math.abs(z))<292)addProp(pick(['barrel','tires','cone']),x,z,0)}
   b.mesh();
@@ -681,7 +688,8 @@ let windBlades=null,lavaMesh=null;const lavaMat=new T.MeshLambertMaterial({color
   const roadE=(k,sg)=>{const g=landB(k,0,0);g.box(176,.1,RW,sg*358,.03,0,0x6a707c);for(let t=272;t<442;t+=6)g.box(2.6,.04,.35,sg*t,.1,0,C.YEL);
     const sand=new Builder();sand.box(240,2,572,sg*370,-1.08,0,0xf6e3a8);LANDS[k].meshes.push(sand.mesh(false))};
   const put=(k,x,z,fn,dy)=>{const b=landB(k,x,z),y=hillH(x,z);b.oy=y-(dy||0);BOXY=y;fn(b,x,z);b.oy=0;BOXY=0};
-  const scat=(k,n,r,fn)=>{const sg=LANDS[k].dir[0];let c=0,g=0;while(c<n&&g++<n*40){const x=sg*R(276,458),z=R(-256,256);if(Math.abs(z)<9+r||(k==='dino'&&Math.hypot(x-VOL.x,z-VOL.z)<VOL.r+r)||RES.some(q=>{const dx=x-q[0],dz=z-q[1];return dx*dx+dz*dz<(q[2]+r)*(q[2]+r)}))continue;resv(x,z,r);fn(x,z);c++}};
+  const scat=(k,n,r,fn)=>{const sg=LANDS[k].dir[0];let c=0,g=0;while(c<n&&g++<n*40){const x=sg*R(276,458);let z=R(-256,256);if(k==='dino'&&x<300&&Math.abs(z+15)<5+r)z-=14; // keep the run-up to the ramp clear
+    if(Math.abs(z)<9+r||(k==='dino'&&Math.hypot(x-VOL.x,z-VOL.z)<VOL.r+r)||RES.some(q=>{const dx=x-q[0],dz=z-q[1];return dx*dx+dz*dz<(q[2]+r)*(q[2]+r)}))continue;resv(x,z,r);fn(x,z);c++}};
   const farBarn=(k,x,z,a,tf)=>{const bl=landB(k,x,z),bn=barn(bl,x,z,a);resv(x,z,10);resv(x+bn.s*13,z+bn.c*13,8);for(const [f,q] of [[-9.5,-4],[-9.5,4],[-2,9.5],[-2,-9.5]]){const tx=x+bn.s*f+bn.c*q,tz=z+bn.c*f-bn.s*q;put(k,tx,tz,(b,x,z)=>tf(b,x,z,R(.8,1.05)),.15)}};
   const slotsE=(sg,k)=>{for(const [x,z,h] of [[310,12,0],[360,-12,PI],[418,12,0]]){slots.push({x:sg*x,z,h});resv(sg*x,z,5)}};
 
@@ -940,8 +948,15 @@ function carStep(c,thr,steerIn,hb,dt){
   const fo=c.offs[c.offs.length-1]+.4;
   let hF=groundH(c.x+sh*fo,c.z+ch*fo),hR=groundH(c.x-sh*fo,c.z-ch*fo);
   if(hF-c.y>lip||hR-c.y>lip){
-    const oF=groundH(px+sh*fo,pz+ch*fo),oR=groundH(px-sh*fo,pz-ch*fo);
-    if(!(oF-c.y>lip||oR-c.y>lip)){const sp=Math.hypot(c.vx,c.vz);c.x=px;c.z=pz;c.vx*=-.35;c.vz*=-.35;if(sp*.8>imp)imp=sp*.8;hF=oF;hR=oR}
+    // a wall is a sudden step up under the nose or tail. A slope is not: long cars have their nose high above their middle on a steep ramp.
+    const oF=groundH(px+sh*fo,pz+ch*fo),oR=groundH(px-sh*fo,pz-ch*fo),wF=hF-Math.max(oF,c.y)>lip,wR=hR-Math.max(oR,c.y)>lip;
+    if(wF||wR){const sg=wF?1:-1,w=rampWall(px+sh*fo*sg,pz+ch*fo*sg,c.x+sh*fo*sg,c.z+ch*fo*sg,c.vx,c.vz),sp=Math.hypot(c.vx,c.vz);c.x=px;c.z=pz;hF=oF;hR=oR;
+      if(!w){c.vx*=-.35;c.vz*=-.35;if(sp*.8>imp)imp=sp*.8}
+      else{ // slide along the side of a ramp and turn to drive round it, so nobody gets stuck against one
+        const vn=Math.abs(c.vx*w.nx+c.vz*w.nz),vt=Math.max(thr?6:0,(c.vx*w.tx+c.vz*w.tz)*.98),b=vn>8?vn*.3:0;if(vn*.8>imp)imp=vn*.8;
+        c.vx=w.tx*vt+w.nx*b;c.vz=w.tz*vt+w.nz*b;const f=wF?1:-1;c.heading+=clamp(angDiff(Math.atan2(w.tx*f,w.tz*f),c.heading),-3*dt,3*dt);
+        const s2=Math.sin(c.heading),c2=Math.cos(c.heading),qx=px+c.vx*dt+w.nx*.04,qz=pz+c.vz*dt+w.nz*.04,qF=groundH(qx+s2*fo,qz+c2*fo),qR=groundH(qx-s2*fo,qz-c2*fo);
+        if(qF-Math.max(oF,c.y)<=lip&&qR-Math.max(oR,c.y)<=lip){let hit=false;for(const o of c.offs)collideCircle(qx+s2*o,qz+c2*o,c.r,c.y,()=>{hit=true});if(!hit){c.x=qx;c.z=qz;hF=qF;hR=qR}}}}
   }
   const h=(hF+hR)/2,yB=c.y,wasG=c.grounded;
   c.vy-=28*dt;c.y+=c.vy*dt;
@@ -2188,7 +2203,7 @@ function cloudIn(json){let o;try{o=JSON.parse(json)}catch(_){return}if(!o||typeo
   for(const k of save.lands)if(LANDS[k]&&!LANDS[k].open&&LANDS[k].rise<0)setLand(k,true);
   progLast=progJSON();drawPlate();hudDirty=true;if(garageOpen&&!plateOpen)refreshGarage();persist()}
 window.cloudIn=cloudIn; // the app calls this from outside the game's code
-window.__game={babies,homes,popHome,spawnBabies,BABY,cloudIn,sfx,papers,get calm(){return calm},get shake(){return shake},startTrick,LANDS,setLand,raiseLand,goLand,hillH,VOL,camera,scene,renderer,pickLand,pickPat,pickBoost,setTab,PATS,landOf,inMap,bumpH,get boostCd(){return boostCd},get gTab(){return gTab},MUS,ST,STATS,stSummary,stArea,P,cars,props,coins,inp,get started(){return started},startGame,explode,groundH,step:update,mystery,mons,barns,save,CT,giveCar,openGarage,openSettings,closeSettings,openBarn,zap,ramps,setLearn,L,lb,learnHit,newTask,
+window.__game={collideCircle,babies,homes,popHome,spawnBabies,BABY,cloudIn,sfx,papers,get calm(){return calm},get shake(){return shake},startTrick,LANDS,setLand,raiseLand,goLand,hillH,VOL,camera,scene,renderer,pickLand,pickPat,pickBoost,setTab,PATS,landOf,inMap,bumpH,get boostCd(){return boostCd},get gTab(){return gTab},MUS,ST,STATS,stSummary,stArea,P,cars,props,coins,inp,get started(){return started},startGame,explode,groundH,step:update,mystery,mons,barns,save,CT,giveCar,openGarage,openSettings,closeSettings,openBarn,zap,ramps,setLearn,L,lb,learnHit,newTask,
   get coinCount(){return coinCount},set coinCount(v){coinCount=v},get timesUp(){return timesUp},get garageOpen(){return garageOpen},get setOpen(){return setOpen}};
 requestAnimationFrame(frame);
 if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
